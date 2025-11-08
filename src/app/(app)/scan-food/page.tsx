@@ -33,23 +33,15 @@ export default function ScanFoodPage() {
   const [shutterEffect, setShutterEffect] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    let stream: MediaStream | null = null;
-    
-    const enableCamera = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        console.error("Camera API not supported in this browser.");
-        setHasCameraPermission(false);
-        return;
-      }
+  const startVideoStream = useCallback(async () => {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && videoRef.current) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
         });
         setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
       } catch (error) {
         console.error("Error accessing camera:", error);
         setHasCameraPermission(false);
@@ -59,17 +51,22 @@ export default function ScanFoodPage() {
           description: "Please enable camera permissions in your browser settings.",
         });
       }
-    };
-
-    enableCamera();
-
-    return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-      }
+    } else {
+        setHasCameraPermission(false);
     }
   }, [toast]);
   
+  useEffect(() => {
+    startVideoStream();
+
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [startVideoStream]);
+
   const processImage = useCallback((dataUri: string) => {
     setAnalysis(null);
     startTransition(async () => {
@@ -89,6 +86,7 @@ export default function ScanFoodPage() {
         });
         setCapturedImage(null);
         setAnalysis(null);
+        videoRef.current?.play().catch(console.error);
       }
     });
   }, [toast]);
@@ -102,6 +100,7 @@ export default function ScanFoodPage() {
       const context = canvas.getContext("2d");
       if (context) {
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        video.pause();
         const dataUri = canvas.toDataURL("image/jpeg");
         setCapturedImage(dataUri);
         setShutterEffect(true);
@@ -130,6 +129,7 @@ export default function ScanFoodPage() {
     if(fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+    videoRef.current?.play().catch(console.error);
   };
 
 

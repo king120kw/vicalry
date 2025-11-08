@@ -31,9 +31,8 @@ export default function ScanFoodPage() {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [shutterEffect, setShutterEffect] = useState(false);
   const router = useRouter();
-
-  // Use a ref to hold the stream object to prevent it from being reinstantiated on re-renders
   const streamRef = useRef<MediaStream | null>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
 
   const cleanupStream = useCallback(() => {
     if (streamRef.current) {
@@ -43,7 +42,6 @@ export default function ScanFoodPage() {
   }, []);
 
   const getCameraPermission = useCallback(async () => {
-    // Clean up any existing stream before asking for a new one
     cleanupStream();
     setHasCameraPermission(undefined);
 
@@ -62,14 +60,10 @@ export default function ScanFoodPage() {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
-      streamRef.current = stream; // Store the stream in the ref
+      streamRef.current = stream;
       setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        // The play() call is crucial and returns a promise.
-        // We'll let the video element's autoPlay prop handle it,
-        // but can call it defensively.
-        videoRef.current.play().catch(console.error);
       }
     } catch (error) {
       console.error("Error accessing camera:", error);
@@ -84,8 +78,6 @@ export default function ScanFoodPage() {
   
   useEffect(() => {
     getCameraPermission();
-
-    // The return function of useEffect is the cleanup function
     return () => {
       cleanupStream();
     };
@@ -108,16 +100,15 @@ export default function ScanFoodPage() {
           title: "Analysis Failed",
           description: "Could not analyze the image. Please try again.",
         });
-        // On failure, reset to the live camera view
         setCapturedImage(null);
         setAnalysis(null);
-        videoRef.current?.play().catch(console.error);
+        if (videoRef.current) videoRef.current.play().catch(console.error);
       }
     });
   }, [toast]);
 
   const handleCapture = () => {
-    if (videoRef.current && canvasRef.current && videoRef.current.readyState >= 3) { // readyState check
+    if (videoRef.current && canvasRef.current && isVideoReady) {
       const video = videoRef.current;
       const canvas = canvasRef.current;
       canvas.width = video.videoWidth;
@@ -125,13 +116,19 @@ export default function ScanFoodPage() {
       const context = canvas.getContext("2d");
       if (context) {
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-        video.pause(); // Pause the stream
+        video.pause();
         const dataUri = canvas.toDataURL("image/jpeg");
         setCapturedImage(dataUri);
         setShutterEffect(true);
-        setTimeout(() => setShutterEffect(false), 200); // Shutter animation
+        setTimeout(() => setShutterEffect(false), 200);
         processImage(dataUri);
       }
+    } else {
+      toast({
+          variant: "destructive",
+          title: "Camera not ready",
+          description: "Please wait for the camera feed to load before capturing.",
+      });
     }
   };
 
@@ -142,7 +139,7 @@ export default function ScanFoodPage() {
       reader.onload = (e) => {
         const dataUri = e.target?.result as string;
         setCapturedImage(dataUri);
-        cleanupStream(); // Stop camera stream if a file is uploaded
+        cleanupStream();
         processImage(dataUri);
       };
       reader.readAsDataURL(file);
@@ -155,12 +152,10 @@ export default function ScanFoodPage() {
     if(fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-    // Re-enable the camera if it was permitted
     if (hasCameraPermission) {
       getCameraPermission();
     }
   };
-
 
   return (
     <div className="relative min-h-screen bg-black text-white flex flex-col items-center justify-center">
@@ -184,6 +179,7 @@ export default function ScanFoodPage() {
               autoPlay
               playsInline
               muted
+              onLoadedMetadata={() => setIsVideoReady(true)}
           />
           
           {hasCameraPermission === undefined && !capturedImage && (
@@ -222,7 +218,7 @@ export default function ScanFoodPage() {
                     size="lg"
                     className="rounded-full w-20 h-20 border-4 border-white bg-white/20 hover:bg-white/30 backdrop-blur-sm"
                     onClick={handleCapture}
-                    disabled={hasCameraPermission !== true}
+                    disabled={hasCameraPermission !== true || !isVideoReady}
                     aria-label="Capture photo"
                 >
                     <Camera className="h-8 w-8 text-white" />
@@ -267,5 +263,3 @@ export default function ScanFoodPage() {
     </div>
   );
 }
-
-    

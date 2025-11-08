@@ -48,7 +48,7 @@ export default function RecipeDetailPage({ params }: { params: { id: string } })
             <Image
                 src={image.imageUrl}
                 alt={recipe.title}
-                layout="fill"
+                fill
                 className="object-cover"
                 data-ai-hint={image.imageHint}
             />

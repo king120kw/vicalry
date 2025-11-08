@@ -108,7 +108,7 @@ export default function GuidedCookingPage({ params }: { params: { id: string } }
                  <Image
                     src={image.imageUrl}
                     alt={`Step ${currentStep.step}`}
-                    layout="fill"
+                    fill
                     className="object-cover"
                     data-ai-hint={image.imageHint}
                 />

@@ -16,14 +16,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppLogo } from "@/components/icons";
 import { useAuth } from "@/firebase";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SignupPage() {
   const router = useRouter();
   const auth = useAuth();
   const { toast } = useToast();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPending, setIsPending] = useState(false);
@@ -33,10 +32,7 @@ export default function SignupPage() {
     if (!auth) return;
     setIsPending(true);
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(userCredential.user, { displayName: name });
-      
-      // Now that the user is created, redirect to onboarding.
+      await createUserWithEmailAndPassword(auth, email, password);
       router.push("/onboarding");
     } catch (error: any) {
       console.error("Signup failed:", error);
@@ -53,33 +49,23 @@ export default function SignupPage() {
   return (
     <div className="w-full max-w-md p-4">
         <div className="text-center mb-8">
-            <AppLogo className="h-20 w-20 mx-auto text-primary" />
-            <h1 className="text-3xl font-headline font-bold mt-4">Create an Account</h1>
-            <p className="text-muted-foreground">Start your journey to a balanced life.</p>
+            <AppLogo className="h-16 w-16 mx-auto text-primary" />
+            <h1 className="text-3xl font-headline font-bold mt-4">Create your Account</h1>
+            <p className="text-muted-foreground">Join us to start your balanced life journey.</p>
         </div>
-        <Card className="shadow-2xl">
+        <Card>
         <form onSubmit={handleSignup}>
-            <CardContent className="grid gap-4 pt-6">
-            <div className="grid gap-2">
-                <Label htmlFor="name">Name</Label>
-                <Input 
-                    id="name" 
-                    type="text" 
-                    placeholder="Aisha Ahmed" 
-                    required 
-                    className="bg-background"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                />
-            </div>
+            <CardHeader>
+                <CardTitle>Sign Up</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
             <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input 
                     id="email" 
                     type="email" 
-                    placeholder="aisha.ahmed@example.com" 
+                    placeholder="name@example.com" 
                     required 
-                    className="bg-background"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
@@ -90,25 +76,27 @@ export default function SignupPage() {
                     id="password" 
                     type="password" 
                     required 
-                    className="bg-background"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
             </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
-            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold" type="submit" disabled={isPending}>
-                {isPending ? 'Creating Account...' : 'Create Account'}
+            <Button className="w-full font-bold" type="submit" disabled={isPending}>
+                {isPending ? 'Creating Account...' : 'Sign Up'}
             </Button>
-            <div className="text-center text-sm">
+            <div className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/login" className="underline text-primary">
+                <Link href="/login" className="underline text-primary font-medium">
                 Log In
                 </Link>
             </div>
             </CardFooter>
         </form>
         </Card>
+         <Button variant="link" size="sm" className="w-full mt-4" asChild>
+            <Link href="/">Back to Welcome</Link>
+        </Button>
     </div>
   );
 }

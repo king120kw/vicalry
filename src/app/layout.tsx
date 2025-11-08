@@ -2,14 +2,22 @@ import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { Manrope } from 'next/font/google';
+import { Playfair_Display, PT_Sans } from 'next/font/google';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
-const manrope = Manrope({
+const playfair = Playfair_Display({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-manrope',
+  variable: '--font-playfair',
 });
+
+const ptSans = PT_Sans({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  display: 'swap',
+  variable: '--font-pt-sans',
+});
+
 
 export const metadata: Metadata = {
   title: 'VicCalary',
@@ -26,7 +34,8 @@ export default function RootLayout({
       <body
         className={cn(
           'min-h-screen bg-background font-sans antialiased',
-          manrope.variable
+          playfair.variable,
+          ptSans.variable,
         )}
       >
         <FirebaseClientProvider>

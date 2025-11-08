@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
-import { Bell, ChevronRight, Barcode, Camera, FileSearch, ChefHat } from "lucide-react";
+import { Bell, ChevronRight, Barcode, Camera, ChefHat } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import Link from "next/link";
@@ -36,7 +36,6 @@ const actionItems = [
     { href: "/scan-food", icon: Camera, label: "Camera" },
     { href: "/scan-product", icon: Barcode, label: "Barcode" },
     { href: "/cook", icon: ChefHat, label: "Cook" },
-    { href: "/food-analysis", icon: FileSearch, label: "Analyzer" },
 ]
 
 export default function DashboardPage() {
@@ -62,7 +61,7 @@ export default function DashboardPage() {
 
       <CalorieTracker consumed={1250} goal={2200} />
       
-      <div className="grid grid-cols-4 gap-4 text-center">
+      <div className="grid grid-cols-3 gap-4 text-center">
         {actionItems.map(item => (
             <Link href={item.href} key={item.label}>
                 <div className="p-4 bg-card rounded-2xl shadow-md hover:shadow-lg transition-shadow">

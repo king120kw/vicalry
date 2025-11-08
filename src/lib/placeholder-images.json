@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "1",
+      "description": "A vibrant plate of grilled salmon on a bed of fresh greens, cherry tomatoes, and cucumber slices.",
+      "imageUrl": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmlsbGVkJTIwc2FsbW9ufGVufDB8fHx8MTc2MjUzNDEyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grilled salmon"
+    },
+    {
+      "id": "2",
+      "description": "A hearty and colorful bowl with grilled chicken, quinoa, black beans, corn, and avocado.",
+      "imageUrl": "https://images.unsplash.com/photo-1730312382876-b948ea2143a0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjaGlja2VuJTIwcXVpbm9hfGVufDB8fHx8MTc2MjU4MDY1NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chicken quinoa"
+    },
+    {
+      "id": "3",
+      "description": "Crispy toast topped with mashed avocado and a perfectly poached egg, sprinkled with chili flakes.",
+      "imageUrl": "https://images.unsplash.com/photo-1704545229893-4f1bb5ef16a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhdm9jYWRvJTIwdG9hc3R8ZW58MHx8fHwxNzYyNTY2NDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "avocado toast"
+    },
+    {
+      "id": "4",
+      "description": "A warm and comforting bowl of thick lentil soup, garnished with fresh parsley.",
+      "imageUrl": "https://images.unsplash.com/photo-1605909388460-74ec8b204127?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsZW50aWwlMjBzb3VwfGVufDB8fHx8MTc2MjUyODU2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lentil soup"
+    },
+    {
+      "id": "5",
+      "description": "A vibrant purple smoothie in a glass, made from mixed berries and yogurt.",
+      "imageUrl": "https://images.unsplash.com/photo-1643470758221-45463a3d210a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxiZXJyeSUyMHNtb290aGllfGVufDB8fHx8MTc2MjQ4NjgwMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "berry smoothie"
+    },
+    {
+      "id": "6",
+      "description": "A smiling person, suitable for a user profile picture.",
+      "imageUrl": "https://images.unsplash.com/photo-1654110455429-cf322b40a906?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9maWxlJTIwcGljdHVyZXxlbnwwfHx8fDE3NjI1MzI3MDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "profile picture"
+    }
+  ]
 }

@@ -49,7 +49,7 @@ export default function LoginPage() {
   return (
     <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
       <div className="text-center mb-8">
-        <Image src="/logo.jpg" alt="VicCalary Logo" width={120} height={120} className="mx-auto rounded-full" />
+        <Image src="https://i.imgur.com/L4u2395.jpeg" alt="VicCalary Logo" width={120} height={120} className="mx-auto rounded-full" />
         <h1 className="text-3xl font-bold mt-4 font-headline">VicCalary</h1>
       </div>
       <h1 className="text-2xl font-bold text-center mb-2">Welcome Back!</h1>

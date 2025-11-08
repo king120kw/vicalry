@@ -1,28 +1,8 @@
 import type { SVGProps } from "react";
+import Image from "next/image";
 
-export const AppLogo = (props: SVGProps<SVGSVGElement>) => (
-    <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <circle cx="75" cy="75" r="72.5" fill="white" stroke="url(#paint0_linear_1_2)" strokeWidth="5"/>
-        <path d="M46.8333 46.25H53.4167L53.6667 49.5833H50.25V53.5H53.25V56.75H50.25V62.3333H53.6667V65.5833H46.8333V46.25Z" fill="black"/>
-        <path d="M96.4948 56.75C96.4948 54.25 95.7448 52.25 94.2448 50.75C92.7448 49.25 90.6615 48.5 87.9948 48.5V65.5833H91.2448V51.75C92.0781 51.75 92.7448 52 93.2448 52.5C93.7448 53 94.0315 53.75 94.0315 54.75V65.5833H97.2815V52.25C97.2815 51 96.9948 50 96.4948 49Z" fill="black"/>
-        <path d="M103.018 65.5833V46.25H106.268V65.5833H103.018Z" fill="black"/>
-        <path d="M128.58 65.5833V46.25H136.913C139.73 46.25 141.813 46.9167 143.163 48.25C144.513 49.5833 145.18 51.5 145.18 54C145.18 56.5 144.513 58.4167 143.163 59.75C141.813 61.0833 139.73 61.75 136.913 61.75H131.997V65.5833H128.58ZM136.58 58.75C137.997 58.75 138.997 58.3333 139.58 57.5C140.163 56.6667 140.455 55.5 140.455 54.0833C140.455 52.6667 140.163 51.5 139.58 50.5833C138.997 49.6667 137.997 49.25 136.58 49.25H131.997V58.75H136.58Z" fill="black" transform="translate(-50)"/>
-        <text x="75" y="115" fontFamily="Manrope, sans-serif" fontSize="40" textAnchor="middle" fill="black">vcla</text>
-        <path d="M38 75C38 75 42.5 87 54.5 87C66.5 87 70 75 70 75" stroke="black" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M47 87L47 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>
-        <path d="M61 87L61 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>
-        <path d="M41 101L67 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>
-        <circle cx="83" cy="57" r="5" fill="black"/>
-        <path d="M83 62C83 62 76.5 73.5 76.5 81.5C76.5 89.5 83 101 83 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>
-        <path d="M96 101L83 89L96 78" stroke="black" strokeWidth="5" strokeLinecap="round"/>
-        <path d="M110 52L110 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>
-        <defs>
-            <linearGradient id="paint0_linear_1_2" x1="0" y1="0" x2="150" y2="150" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#D0FF00"/>
-            <stop offset="1" stopColor="#00B2FF"/>
-            </linearGradient>
-        </defs>
-    </svg>
+export const AppLogo = (props: {className?: string}) => (
+    <Image src="https://i.imgur.com/L4u2395.jpeg" alt="VicCalary Logo" width={40} height={40} className={props.className} />
 );
 
 

@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ChevronRight } from "lucide-react";
-import { AppLogo } from "@/components/icons";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import Image from "next/image";
 
 const steps = [
     { id: "name", title: "Let’s start by getting to know you better. What’s your full name or preferred name?" },
@@ -297,7 +297,7 @@ export default function OnboardingPage() {
                 <div className="h-2 bg-primary rounded-full" style={{width: `${progress}%`, transition: 'width 0.3s ease-in-out'}}></div>
             </div>
           </div>
-          <AppLogo className="h-6 w-auto" />
+          <Image src="https://i.imgur.com/L4u2395.jpeg" alt="VicCalary Logo" width={24} height={24} className="rounded-full" />
       </header>
 
       <main className="flex-grow flex flex-col justify-center">

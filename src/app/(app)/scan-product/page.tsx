@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useTransition, useCallback } from "react";
+import { useState, useTransition, useCallback, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,12 +12,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, RefreshCw, Loader2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, Loader2, Camera } from "lucide-react";
 import { useRouter } from "next/navigation";
 import BarcodeScanner from "@/components/barcode-scanner";
 import Image from "next/image";
+import { BrowserMultiFormatReader } from "@zxing/library";
+import { cn } from "@/lib/utils";
 
-// Mock product data - in a real app this would come from the backend API
+// Mock product data
 const MOCK_PRODUCT_DATA: { [key: string]: any } = {
   "8901058843224": {
     name: "Sugary Cereal",
@@ -51,46 +53,65 @@ type Product = {
 
 export default function ScanProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [isScanning, setIsScanning] = useState(true);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isCameraReady, setIsCameraReady] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const handleScan = useCallback((barcode: string) => {
-    if (!barcode || !isScanning) return;
-    
-    setIsScanning(false); // Stop scanning UI to show result
+  const handleProductFetch = (barcode: string) => {
+    setIsProcessing(true);
     toast({ title: "Barcode Detected!", description: "Identifying product..." });
-    
-    startTransition(async () => {
-      try {
-        // Simulate network delay for fetching product data
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        
-        // In a real app, you would make an API call here:
-        // const response = await fetch('/api/scan-barcode', { method: 'POST', body: JSON.stringify({ barcode }) });
-        // const fetchedProduct = await response.json();
-        
+
+    // Simulate network delay
+    setTimeout(() => {
         const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
         setProduct(fetchedProduct);
-        
+        setIsProcessing(false);
         toast({ title: "Product Found!", description: fetchedProduct.name });
-        
-      } catch (error) {
-        console.error(error);
+    }, 1500);
+  }
+
+  const handleCapture = async () => {
+    if (!videoRef.current || !canvasRef.current || !isCameraReady) {
+        toast({ variant: 'destructive', title: 'Camera not ready', description: 'Please wait for the camera feed to load.' });
+        return;
+    }
+    
+    setIsProcessing(true);
+
+    const canvas = canvasRef.current;
+    const video = videoRef.current;
+    const context = canvas.getContext('2d');
+
+    if (!context) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not get canvas context.' });
+        setIsProcessing(false);
+        return;
+    }
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    const codeReader = new BrowserMultiFormatReader();
+    try {
+        const result = await codeReader.decodeFromCanvas(canvas);
+        handleProductFetch(result.getText());
+    } catch (error) {
         toast({
-          variant: "destructive",
-          title: "Product Lookup Failed",
-          description: "Could not fetch product details. Please try again.",
+            variant: "destructive",
+            title: "Scan Failed",
+            description: "No barcode detected. Please try again.",
         });
-        setIsScanning(true); // Allow scanning again on failure
-      }
-    });
-  }, [toast, isScanning]);
+        setIsProcessing(false);
+    }
+  };
 
   const handleScanAgain = () => {
     setProduct(null);
-    setIsScanning(true);
+    setIsProcessing(false);
   };
 
   const handleAddToDay = () => {
@@ -99,7 +120,6 @@ export default function ScanProductPage() {
         title: "Product Added!",
         description: `${product.name} has been added to your daily log.`
     });
-    // Here you would typically save to a database and update the user's daily summary
     router.push('/dashboard');
   }
 
@@ -113,21 +133,23 @@ export default function ScanProductPage() {
         <div className="w-10" />
       </header>
       
-      <main className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center">
-        {isScanning && <BarcodeScanner onScan={handleScan} isScanning={isScanning} />}
-
-        {!isScanning && (
+      <main className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center items-center">
+        {!product && (
+             <div className="w-full aspect-video relative rounded-2xl overflow-hidden bg-black flex items-center justify-center">
+                <BarcodeScanner 
+                    videoRef={videoRef}
+                    onReady={() => setIsCameraReady(true)}
+                />
+                <canvas ref={canvasRef} className="hidden" />
+             </div>
+        )}
+        
+        {product && !isProcessing && (
              <Card className="bg-card/90 backdrop-blur-sm text-card-foreground">
                 <CardHeader>
-                    <CardTitle>{isPending ? "Identifying product..." : "Product Found!"}</CardTitle>
+                    <CardTitle>Product Found!</CardTitle>
                 </CardHeader>
                 <CardContent>
-                {isPending ? (
-                    <div className="space-y-4 flex flex-col items-center justify-center min-h-[250px]">
-                        <Loader2 className="h-10 w-10 animate-spin text-primary"/>
-                        <p className="text-muted-foreground">Fetching product details...</p>
-                    </div>
-                    ) : product ? (
                     <div className="space-y-4">
                        <div className="flex items-center gap-4">
                            <Image 
@@ -148,20 +170,34 @@ export default function ScanProductPage() {
                        <CardDescription className="pt-2">{product.nutrition}</CardDescription>
                        <p className="text-xs text-center text-muted-foreground pt-2">AI-generated summary: This product appears to be suitable for your daily target.</p>
                     </div>
-                ) : null}
                 </CardContent>
-                {product && !isPending && (
-                    <CardFooter className="grid grid-cols-2 gap-3">
-                        <Button className="w-full" onClick={handleAddToDay}>Add to Day</Button>
-                        <Button variant="outline" className="w-full" onClick={handleScanAgain}>
-                            <RefreshCw className="mr-2 h-4 w-4"/>
-                            Scan Again
-                        </Button>
-                    </CardFooter>
-                )}
+                <CardFooter className="grid grid-cols-2 gap-3">
+                    <Button className="w-full" onClick={handleAddToDay}>Add to Day</Button>
+                    <Button variant="outline" className="w-full" onClick={handleScanAgain}>
+                        <RefreshCw className="mr-2 h-4 w-4"/>
+                        Scan Again
+                    </Button>
+                </CardFooter>
             </Card>
         )}
       </main>
+
+      {!product && (
+        <footer className="absolute bottom-0 left-0 right-0 p-6 z-20 flex flex-col items-center">
+            <div className="flex flex-col items-center gap-4">
+                <p className="text-white text-center font-medium bg-black/50 px-4 py-2 rounded-full">Align the barcode in frame and tap to scan</p>
+                <Button
+                    size="lg"
+                    className="rounded-full w-20 h-20 border-4 border-white bg-white/20 hover:bg-white/30 backdrop-blur-sm"
+                    onClick={handleCapture}
+                    disabled={isProcessing || !isCameraReady}
+                    aria-label="Capture barcode"
+                >
+                    {isProcessing ? <Loader2 className="h-8 w-8 text-white animate-spin" /> : <Camera className="h-8 w-8 text-white" />}
+                </Button>
+            </div>
+        </footer>
+      )}
     </div>
   );
 }

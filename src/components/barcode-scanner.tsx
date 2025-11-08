@@ -1,87 +1,88 @@
 
 "use client";
 
-import React, { useRef, useEffect, useCallback } from 'react';
-import { BrowserMultiFormatReader, NotFoundException } from '@zxing/library';
+import React, { useEffect, useCallback } from 'react';
 import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 interface BarcodeScannerProps {
-  onScan: (barcode: string) => void;
-  isScanning: boolean;
+  videoRef: React.RefObject<HTMLVideoElement>;
+  onReady: () => void;
 }
 
-const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, isScanning }) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const codeReaderRef = useRef(new BrowserMultiFormatReader());
+const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ videoRef, onReady }) => {
   const { toast } = useToast();
+  const [status, setStatus] = useState<"idle" | "starting" | "ready" | "error">("idle");
+  const streamRef = useRef<MediaStream | null>(null);
 
-  const startScan = useCallback(async () => {
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+  }, []);
+
+  const startCamera = useCallback(async () => {
     if (!videoRef.current) return;
-    
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      videoRef.current.srcObject = stream;
-      await videoRef.current.play();
+    setStatus("starting");
 
-      codeReaderRef.current.decodeFromVideoElement(videoRef.current, (result, error) => {
-        if (result) {
-          onScan(result.getText());
-        } else if (error && !(error instanceof NotFoundException)) {
-          console.error('Barcode scan error:', error);
-          toast({
-            variant: "destructive",
-            title: "Scan Error",
-            description: "An error occurred while scanning.",
-          });
-        }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } 
       });
+      
+      streamRef.current = stream;
+      videoRef.current.srcObject = stream;
+      
+      videoRef.current.onloadedmetadata = () => {
+        videoRef.current?.play().catch(e => console.error("Video play failed:", e));
+        setStatus("ready");
+        onReady();
+      };
+      videoRef.current.onplay = () => {
+        setStatus("ready");
+        onReady();
+      };
+
     } catch (err) {
       console.error("Camera access error:", err);
+      setStatus("error");
       toast({
         variant: "destructive",
         title: "Camera Access Denied",
         description: "Please enable camera permissions to scan barcodes.",
       });
     }
-  }, [onScan, toast]);
-
-  const stopScan = useCallback(() => {
-    codeReaderRef.current.reset();
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
-      videoRef.current.srcObject = null;
-    }
-  }, []);
+  }, [videoRef, onReady, toast]);
 
   useEffect(() => {
-    if (isScanning) {
-      startScan();
-    } else {
-      stopScan();
-    }
-    return () => stopScan();
-  }, [isScanning, startScan, stopScan]);
+    startCamera();
+    return () => {
+      stopCamera();
+    };
+  }, [startCamera, stopCamera]);
 
   return (
-    <div className="w-full aspect-video relative rounded-2xl overflow-hidden bg-black flex items-center justify-center">
+    <>
       <video
         ref={videoRef}
-        id="barcode-preview"
-        className={cn("w-full h-full object-cover", isScanning ? 'block' : 'hidden')}
+        className="w-full h-full object-cover"
         autoPlay
         playsInline
         muted
       />
-       {isScanning && (
-          <p className="absolute bottom-4 text-center text-white font-medium bg-black/50 px-4 py-2 rounded-lg text-sm">
-             Point camera at a barcode to scan.
-          </p>
+       {status === "starting" && (
+         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
+            <Loader2 className="h-10 w-10 animate-spin mb-4 text-white"/>
+            <p className="text-white">Starting camera...</p>
+        </div>
        )}
-    </div>
+       {status === "error" && (
+           <div className="absolute inset-0 flex items-center justify-center bg-black/50 p-4">
+               <p className="text-destructive text-center">Could not access camera. Please check permissions.</p>
+            </div>
+       )}
+    </>
   );
 };
 

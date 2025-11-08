@@ -36,7 +36,7 @@ export default function ScanFoodPage() {
   useEffect(() => {
     let stream: MediaStream | null = null;
     
-    const getCameraPermission = async () => {
+    const enableCamera = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         console.error("Camera API not supported in this browser.");
         setHasCameraPermission(false);
@@ -61,7 +61,7 @@ export default function ScanFoodPage() {
       }
     };
 
-    getCameraPermission();
+    enableCamera();
 
     return () => {
       if (stream) {
@@ -71,7 +71,7 @@ export default function ScanFoodPage() {
   }, [toast]);
   
   const processImage = useCallback((dataUri: string) => {
-    setAnalysis(null); // Reset previous analysis
+    setAnalysis(null);
     startTransition(async () => {
       try {
         const result = await analyzeFoodFromCamera({ photoDataUri: dataUri });
@@ -147,19 +147,19 @@ export default function ScanFoodPage() {
       </header>
 
       <main className="w-full h-full flex-1 flex items-center justify-center">
-        <div className={cn("relative w-full h-full", capturedImage ? 'hidden' : 'block')}>
+        <div className="relative w-full h-full">
           {hasCameraPermission === undefined && <Skeleton className="w-full h-full bg-gray-800" />}
           
           <video
               ref={videoRef}
-              className="w-full h-full object-cover"
+              className={cn("w-full h-full object-cover", capturedImage ? 'hidden' : 'block')}
               autoPlay
               playsInline
               muted
           />
           
           {hasCameraPermission === false && (
-              <div className="absolute inset-0 flex items-center justify-center p-4">
+              <div className={cn("absolute inset-0 flex items-center justify-center p-4", capturedImage ? 'hidden' : 'block')}>
                   <Alert variant="destructive">
                       <AlertTitle>Camera Access Required</AlertTitle>
                       <AlertDescription>
@@ -168,13 +168,14 @@ export default function ScanFoodPage() {
                   </Alert>
               </div>
           )}
+
+          {capturedImage && (
+              <img src={capturedImage} alt="Captured food" className="w-full h-full object-contain" />
+          )}
+
           <canvas ref={canvasRef} className="hidden" />
           <div className={cn("absolute inset-0 bg-black shutter-effect", shutterEffect && "active")} />
         </div>
-
-        {capturedImage && (
-            <img src={capturedImage} alt="Captured food" className="w-full h-full object-contain" />
-        )}
       </main>
 
 

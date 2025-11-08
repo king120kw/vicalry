@@ -2,19 +2,13 @@ import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { Playfair_Display, PT_Sans } from 'next/font/google';
+import { Manrope } from 'next/font/google';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
-const playfair = Playfair_Display({
+const manrope = Manrope({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-playfair',
-});
-
-const ptSans = PT_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-  weight: ['400', '700'],
-  variable: '--font-pt-sans',
+  variable: '--font-manrope',
 });
 
 export const metadata: Metadata = {
@@ -32,11 +26,12 @@ export default function RootLayout({
       <body
         className={cn(
           'min-h-screen bg-background font-sans antialiased',
-          playfair.variable,
-          ptSans.variable
+          manrope.variable
         )}
       >
-        {children}
+        <FirebaseClientProvider>
+          {children}
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

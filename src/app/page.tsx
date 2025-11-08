@@ -1,26 +1,42 @@
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { AppLogo } from '@/components/icons';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { useAuth } from '@/firebase';
 
 export default function WelcomePage() {
+  const router = useRouter();
+  const auth = useAuth();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!auth) {
+      // Auth is not initialized yet, wait.
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
+      if (user) {
+        // User is signed in, redirect to dashboard.
+        router.replace('/dashboard');
+      } else {
+        // User is signed out, redirect to login.
+        router.replace('/login');
+      }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, [auth, router]);
+  
+  // Render a loading state while we check auth status
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen w-full bg-secondary text-foreground overflow-hidden">
-      <div className="relative z-10 flex flex-col items-center justify-center flex-grow text-center px-4 -mt-20">
+      <div className="relative z-10 flex flex-col items-center justify-center flex-grow text-center px-4">
         <AppLogo className="h-32 w-32 text-primary" />
-        <h1 className="text-5xl md:text-6xl font-headline font-bold leading-tight mt-4 text-primary">
-          VicCalary
-        </h1>
-        <p className="mt-2 text-lg md:text-xl max-w-md text-muted-foreground">
-          Nutrition meets spirituality
-        </p>
-      </div>
-
-      <div className="relative z-10 w-full p-6 sm:p-10">
-        <Button asChild size="lg" className="w-full rounded-full text-lg h-14 bg-primary text-primary-foreground font-bold hover:bg-primary/90">
-          <Link href="/signup">Get Started</Link>
-        </Button>
+         <p className="mt-4 text-lg text-muted-foreground">Loading...</p>
       </div>
     </div>
   );

@@ -16,7 +16,6 @@ import {
   AnalyzeFoodFromCameraOutput,
 } from "@/ai/flows/analyze-food-from-camera";
 import { ThumbsUp, Camera, X, Image as ImageIcon, Loader2 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -33,30 +32,44 @@ export default function ScanFoodPage() {
   const [shutterEffect, setShutterEffect] = useState(false);
   const router = useRouter();
 
+  // Use a ref to hold the stream object to prevent it from being reinstantiated on re-renders
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const cleanupStream = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+  }, []);
+
   const getCameraPermission = useCallback(async () => {
-    // Set loading state for permission
-    setHasCameraPermission(undefined); 
+    // Clean up any existing stream before asking for a new one
+    cleanupStream();
+    setHasCameraPermission(undefined);
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       console.error("Camera not supported on this browser.");
       setHasCameraPermission(false);
       toast({
-          variant: "destructive",
-          title: "Camera Not Supported",
-          description: "Your browser does not support camera access.",
+        variant: "destructive",
+        title: "Camera Not Supported",
+        description: "Your browser does not support camera access.",
       });
       return;
     }
     
     try {
-      // This line will trigger the browser's permission prompt
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
+      streamRef.current = stream; // Store the stream in the ref
       setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        // The play() call is crucial to start the live preview.
-        await videoRef.current.play();
+        // The play() call is crucial and returns a promise.
+        // We'll let the video element's autoPlay prop handle it,
+        // but can call it defensively.
+        videoRef.current.play().catch(console.error);
       }
     } catch (error) {
       console.error("Error accessing camera:", error);
@@ -67,20 +80,16 @@ export default function ScanFoodPage() {
         description: "Please enable camera permissions in your browser settings.",
       });
     }
-  }, [toast]);
+  }, [toast, cleanupStream]);
   
   useEffect(() => {
-    // When the component mounts, request camera permission.
     getCameraPermission();
 
+    // The return function of useEffect is the cleanup function
     return () => {
-      // Clean up: stop the camera stream when the component unmounts.
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
+      cleanupStream();
     };
-  }, [getCameraPermission]);
+  }, [getCameraPermission, cleanupStream]);
 
   const processImage = useCallback((dataUri: string) => {
     setAnalysis(null);
@@ -99,6 +108,7 @@ export default function ScanFoodPage() {
           title: "Analysis Failed",
           description: "Could not analyze the image. Please try again.",
         });
+        // On failure, reset to the live camera view
         setCapturedImage(null);
         setAnalysis(null);
         videoRef.current?.play().catch(console.error);
@@ -107,7 +117,7 @@ export default function ScanFoodPage() {
   }, [toast]);
 
   const handleCapture = () => {
-    if (videoRef.current && canvasRef.current) {
+    if (videoRef.current && canvasRef.current && videoRef.current.readyState >= 3) { // readyState check
       const video = videoRef.current;
       const canvas = canvasRef.current;
       canvas.width = video.videoWidth;
@@ -115,11 +125,11 @@ export default function ScanFoodPage() {
       const context = canvas.getContext("2d");
       if (context) {
         context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-        video.pause();
+        video.pause(); // Pause the stream
         const dataUri = canvas.toDataURL("image/jpeg");
         setCapturedImage(dataUri);
         setShutterEffect(true);
-        setTimeout(() => setShutterEffect(false), 200);
+        setTimeout(() => setShutterEffect(false), 200); // Shutter animation
         processImage(dataUri);
       }
     }
@@ -132,6 +142,7 @@ export default function ScanFoodPage() {
       reader.onload = (e) => {
         const dataUri = e.target?.result as string;
         setCapturedImage(dataUri);
+        cleanupStream(); // Stop camera stream if a file is uploaded
         processImage(dataUri);
       };
       reader.readAsDataURL(file);
@@ -144,7 +155,10 @@ export default function ScanFoodPage() {
     if(fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-    videoRef.current?.play().catch(console.error);
+    // Re-enable the camera if it was permitted
+    if (hasCameraPermission) {
+      getCameraPermission();
+    }
   };
 
 
@@ -166,21 +180,21 @@ export default function ScanFoodPage() {
           
           <video
               ref={videoRef}
-              className={cn("w-full h-full object-cover", capturedImage || hasCameraPermission !== true ? 'hidden' : 'block')}
+              className={cn("w-full h-full object-cover", capturedImage ? 'hidden' : 'block')}
               autoPlay
               playsInline
               muted
           />
           
-          {hasCameraPermission === undefined && (
-             <div className="flex flex-col items-center justify-center h-full text-center p-4">
+          {hasCameraPermission === undefined && !capturedImage && (
+             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-black">
                 <Loader2 className="h-10 w-10 animate-spin mb-4"/>
                 <p>Requesting camera access...</p>
             </div>
           )}
 
-          {hasCameraPermission === false && (
-              <div className={cn("absolute inset-0 flex items-center justify-center p-4", capturedImage ? 'hidden' : 'flex')}>
+          {hasCameraPermission === false && !capturedImage && (
+              <div className="absolute inset-0 flex items-center justify-center p-4 bg-black">
                   <Alert variant="destructive">
                       <AlertTitle>Camera Access Required</AlertTitle>
                       <AlertDescription>

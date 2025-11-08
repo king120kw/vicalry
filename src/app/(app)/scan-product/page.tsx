@@ -96,44 +96,71 @@ export default function ScanProductPage() {
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
-    
-    const initializeCamera = async () => {
-        setIsScannerActive(true);
-        setHasCameraPermission(undefined);
-        
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            if (isMounted) {
-                streamRef.current = stream;
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                    videoRef.current.play().catch(e => console.error("Video play failed", e));
-                }
-                setHasCameraPermission(true);
-            } else {
-                stream.getTracks().forEach(track => track.stop());
+    let stream: MediaStream | null = null;
+
+    const enableCamera = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error("Camera API not supported in this browser.");
+        setHasCameraPermission(false);
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+        });
+        streamRef.current = stream;
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.pause();
+          videoRef.current.srcObject = stream;
+
+          await new Promise<void>(resolve => {
+            if (videoRef.current) {
+                videoRef.current.onloadedmetadata = () => {
+                    resolve();
+                };
             }
-        } catch (error) {
-            console.error("Camera permission error:", error);
-            if (isMounted) {
-                setHasCameraPermission(false);
-            }
+          });
+
+          await videoRef.current.play().catch(err => {
+            console.warn("Auto-play blocked:", err);
+            toast({
+              variant: "destructive",
+              title: "Camera Error",
+              description: "Could not start camera. Please check permissions and try again."
+            })
+          });
         }
+      } catch (error) {
+        console.error("Error accessing camera:", error);
+        setHasCameraPermission(false);
+        toast({
+          variant: "destructive",
+          title: "Camera Access Denied",
+          description: "Please enable camera permissions in your browser settings.",
+        });
+      }
     };
 
-    initializeCamera();
+    if (isScannerActive) {
+      enableCamera();
+    } else {
+      stopCamera();
+    }
 
     return () => {
-        isMounted = false;
-        stopCamera();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
     };
-  }, [stopCamera]);
+  }, [isScannerActive, toast, stopCamera]);
 
 
   const handleScan = useCallback((barcode: string) => {
     if (isProcessing || (scannedCode === barcode && product)) return;
-
+    
     setIsScannerActive(false);
     setScannedCode(barcode);
     setIsProcessing(true);
@@ -152,24 +179,11 @@ export default function ScanProductPage() {
     }, 1500);
   }, [isProcessing, scannedCode, toast, stopCamera, product]);
   
-  const handleScanAgain = useCallback(async () => {
+  const handleScanAgain = useCallback(() => {
     setProduct(null);
     setScannedCode(null);
     setIsProcessing(false);
     setIsScannerActive(true);
-    setHasCameraPermission(undefined);
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        streamRef.current = stream;
-        if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            videoRef.current.play().catch(e => console.error("Video play failed", e));
-        }
-        setHasCameraPermission(true);
-    } catch (error) {
-        console.error("Camera permission error:", error);
-        setHasCameraPermission(false);
-    }
   }, []);
 
   const handleAddToDay = () => {
@@ -200,6 +214,7 @@ export default function ScanProductPage() {
             className={showScannerView ? "w-full h-full object-cover" : "hidden"}
             playsInline
             muted
+            autoPlay
           />
 
           {hasCameraPermission === undefined && showScannerView && (
@@ -273,3 +288,5 @@ export default function ScanProductPage() {
     </div>
   );
 }
+
+    

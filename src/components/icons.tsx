@@ -7,7 +7,7 @@ export const AppLogo = (props: SVGProps<SVGSVGElement>) => (
         <path d="M96.4948 56.75C96.4948 54.25 95.7448 52.25 94.2448 50.75C92.7448 49.25 90.6615 48.5 87.9948 48.5V65.5833H91.2448V51.75C92.0781 51.75 92.7448 52 93.2448 52.5C93.7448 53 94.0315 53.75 94.0315 54.75V65.5833H97.2815V52.25C97.2815 51 96.9948 50 96.4948 49Z" fill="black"/>
         <path d="M103.018 65.5833V46.25H106.268V65.5833H103.018Z" fill="black"/>
         <path d="M128.58 65.5833V46.25H136.913C139.73 46.25 141.813 46.9167 143.163 48.25C144.513 49.5833 145.18 51.5 145.18 54C145.18 56.5 144.513 58.4167 143.163 59.75C141.813 61.0833 139.73 61.75 136.913 61.75H131.997V65.5833H128.58ZM136.58 58.75C137.997 58.75 138.997 58.3333 139.58 57.5C140.163 56.6667 140.455 55.5 140.455 54.0833C140.455 52.6667 140.163 51.5 139.58 50.5833C138.997 49.6667 137.997 49.25 136.58 49.25H131.997V58.75H136.58Z" fill="black" transform="translate(-50)"/>
-        <text x="75" y="115" fontFamily="sans-serif" fontSize="40" textAnchor="middle" fill="black">vcla</text>
+        <text x="75" y="115" fontFamily="Manrope, sans-serif" fontSize="40" textAnchor="middle" fill="black">vcla</text>
         <path d="M38 75C38 75 42.5 87 54.5 87C66.5 87 70 75 70 75" stroke="black" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
         <path d="M47 87L47 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>
         <path d="M61 87L61 101" stroke="black" strokeWidth="5" strokeLinecap="round"/>

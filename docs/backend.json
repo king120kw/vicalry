@@ -1,0 +1,519 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the VicCalary application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "onboardingDataId": {
+          "type": "string",
+          "description": "Reference to OnboardingData. (Relationship: User 1:1 OnboardingData)"
+        },
+        "profileId": {
+          "type": "string",
+          "description": "Reference to Profile. (Relationship: User 1:1 Profile)"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "onboardingDataId",
+        "profileId"
+      ]
+    },
+    "OnboardingData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OnboardingData",
+      "type": "object",
+      "description": "Stores user's onboarding information collected during initial setup.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OnboardingData entity."
+        },
+        "age": {
+          "type": "number",
+          "description": "User's age."
+        },
+        "weight": {
+          "type": "number",
+          "description": "User's weight."
+        },
+        "goal": {
+          "type": "string",
+          "description": "User's fitness goal (e.g., lose weight, gain muscle)."
+        },
+        "gender": {
+          "type": "string",
+          "description": "User's gender."
+        }
+      },
+      "required": [
+        "id",
+        "age",
+        "weight",
+        "goal",
+        "gender"
+      ]
+    },
+    "Profile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Profile",
+      "type": "object",
+      "description": "Stores user profile information and settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Profile entity."
+        },
+        "preferences": {
+          "type": "string",
+          "description": "User preferences (e.g., preferred units, notification settings)."
+        }
+      },
+      "required": [
+        "id",
+        "preferences"
+      ]
+    },
+    "MealLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MealLog",
+      "type": "object",
+      "description": "Stores data for each meal logged by the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MealLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N MealLog)"
+        },
+        "foodName": {
+          "type": "string",
+          "description": "Name of the food consumed."
+        },
+        "calories": {
+          "type": "number",
+          "description": "Calorie count of the meal."
+        },
+        "logDate": {
+          "type": "string",
+          "description": "Date and time when the meal was logged.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "foodName",
+        "calories",
+        "logDate"
+      ]
+    },
+    "ActivityLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ActivityLog",
+      "type": "object",
+      "description": "Stores data for each activity performed by the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ActivityLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ActivityLog)"
+        },
+        "activityType": {
+          "type": "string",
+          "description": "Type of activity (e.g., running, swimming)."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the activity in minutes."
+        },
+        "activityDate": {
+          "type": "string",
+          "description": "Date and time when the activity was performed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "activityType",
+        "duration",
+        "activityDate"
+      ]
+    },
+    "WaterConsumptionLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WaterConsumptionLog",
+      "type": "object",
+      "description": "Stores data for water consumption by the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WaterConsumptionLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WaterConsumptionLog)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of water consumed (e.g., in ml)."
+        },
+        "consumptionDate": {
+          "type": "string",
+          "description": "Date and time of water consumption.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "amount",
+        "consumptionDate"
+      ]
+    },
+    "WeightLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WeightLog",
+      "type": "object",
+      "description": "Stores user's weight fluctuations over time.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WeightLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WeightLog)"
+        },
+        "weight": {
+          "type": "number",
+          "description": "User's weight."
+        },
+        "logDate": {
+          "type": "string",
+          "description": "Date and time when the weight was logged.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "weight",
+        "logDate"
+      ]
+    },
+    "QuranVerse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuranVerse",
+      "type": "object",
+      "description": "Stores data of Quran verses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QuranVerse entity."
+        },
+        "verseText": {
+          "type": "string",
+          "description": "Text of the Quran verse."
+        },
+        "translation": {
+          "type": "string",
+          "description": "Translation of the Quran verse."
+        },
+        "theme": {
+          "type": "string",
+          "description": "Thematic category of the verse (e.g., Gratitude, Guidance)."
+        }
+      },
+      "required": [
+        "id",
+        "verseText",
+        "translation",
+        "theme"
+      ]
+    },
+    "Hadith": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Hadith",
+      "type": "object",
+      "description": "Stores data of Hadith.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Hadith entity."
+        },
+        "hadithText": {
+          "type": "string",
+          "description": "Text of the Hadith."
+        },
+        "translation": {
+          "type": "string",
+          "description": "Translation of the Hadith."
+        },
+        "theme": {
+          "type": "string",
+          "description": "Thematic category of the Hadith (e.g., Charity, Kindness)."
+        }
+      },
+      "required": [
+        "id",
+        "hadithText",
+        "translation",
+        "theme"
+      ]
+    },
+    "DailyReflection": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyReflection",
+      "type": "object",
+      "description": "Stores the daily Quran verse and Hadith presented to the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DailyReflection entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N DailyReflection)"
+        },
+        "quranVerseId": {
+          "type": "string",
+          "description": "Reference to QuranVerse. (Relationship: DailyReflection 1:1 QuranVerse)"
+        },
+        "hadithId": {
+          "type": "string",
+          "description": "Reference to Hadith. (Relationship: DailyReflection 1:1 Hadith)"
+        },
+        "reflectionDate": {
+          "type": "string",
+          "description": "Date when the reflection was presented.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "quranVerseId",
+        "hadithId",
+        "reflectionDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user data. Path-based ownership: only the user can access their own data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/onboardingData/{onboardingDataId}",
+        "definition": {
+          "entityName": "OnboardingData",
+          "schema": {
+            "$ref": "#/backend/entities/OnboardingData"
+          },
+          "description": "Stores user's onboarding data. Path-based ownership: only the user can access their own data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "onboardingDataId",
+              "description": "The unique identifier for the onboarding data. Should match User.onboardingDataId."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/profile/{profileId}",
+        "definition": {
+          "entityName": "Profile",
+          "schema": {
+            "$ref": "#/backend/entities/Profile"
+          },
+          "description": "Stores user's profile data. Path-based ownership: only the user can access their own data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "profileId",
+              "description": "The unique identifier for the profile. Should match User.profileId."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/mealLogs/{mealLogId}",
+        "definition": {
+          "entityName": "MealLog",
+          "schema": {
+            "$ref": "#/backend/entities/MealLog"
+          },
+          "description": "Stores meal logs for each user. Path-based ownership: only the user can access their own meal logs.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "mealLogId",
+              "description": "The unique identifier for the meal log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/activityLogs/{activityLogId}",
+        "definition": {
+          "entityName": "ActivityLog",
+          "schema": {
+            "$ref": "#/backend/entities/ActivityLog"
+          },
+          "description": "Stores activity logs for each user. Path-based ownership: only the user can access their own activity logs.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "activityLogId",
+              "description": "The unique identifier for the activity log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/waterConsumptionLogs/{waterConsumptionLogId}",
+        "definition": {
+          "entityName": "WaterConsumptionLog",
+          "schema": {
+            "$ref": "#/backend/entities/WaterConsumptionLog"
+          },
+          "description": "Stores water consumption logs for each user. Path-based ownership: only the user can access their own water consumption logs.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "waterConsumptionLogId",
+              "description": "The unique identifier for the water consumption log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/weightLogs/{weightLogId}",
+        "definition": {
+          "entityName": "WeightLog",
+          "schema": {
+            "$ref": "#/backend/entities/WeightLog"
+          },
+          "description": "Stores weight logs for each user. Path-based ownership: only the user can access their own weight logs.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "weightLogId",
+              "description": "The unique identifier for the weight log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/dailyReflections/{dailyReflectionId}",
+        "definition": {
+          "entityName": "DailyReflection",
+          "schema": {
+            "$ref": "#/backend/entities/DailyReflection"
+          },
+          "description": "Stores daily reflections for each user. Path-based ownership: only the user can access their own daily reflections.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "dailyReflectionId",
+              "description": "The unique identifier for the daily reflection."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/quranVerses/{quranVerseId}",
+        "definition": {
+          "entityName": "QuranVerse",
+          "schema": {
+            "$ref": "#/backend/entities/QuranVerse"
+          },
+          "description": "Stores Quran verses. Globally accessible.",
+          "params": [
+            {
+              "name": "quranVerseId",
+              "description": "The unique identifier for the Quran verse."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/hadiths/{hadithId}",
+        "definition": {
+          "entityName": "Hadith",
+          "schema": {
+            "$ref": "#/backend/entities/Hadith"
+          },
+          "description": "Stores Hadiths. Globally accessible.",
+          "params": [
+            {
+              "name": "hadithId",
+              "description": "The unique identifier for the Hadith."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and QAPs. User-owned data is stored under the `/users/{userId}` path to leverage path-based ownership for simple and efficient security rules. Onboarding data and profile data are in subcollections under the user document to represent a clear 1:1 relationship. Meal logs, activity logs, water consumption logs, weight logs, and daily reflections are stored as subcollections to represent the 1:N relationship with the user. This approach eliminates the need for `get()` calls in security rules, enabling atomic operations. The `quranVerses` and `hadiths` are stored in root collections because they are globally accessible. Segregation into distinct collections based on access patterns simplifies security rules, supporting the QAPs by allowing secure `list` operations within each collection according to its specific access requirements. There are no custom claims."
+  }
+}

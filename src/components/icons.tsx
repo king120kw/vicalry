@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 import Image from "next/image";
 
 export const AppLogo = (props: {className?: string}) => (
-    <Image src="/images/logo.jpg" alt="VicCalary Logo" width={128} height={128} className={props.className} unoptimized />
+    <Image src="https://picsum.photos/seed/logo/128/128" alt="VicCalary Logo" width={128} height={128} className={props.className} data-ai-hint="logo" unoptimized />
 );
 
 

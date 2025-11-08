@@ -41,6 +41,18 @@
       "description": "A vibrant and healthy food bowl, perfect for a hero image.",
       "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwzNDE5ODJ8MHwxfHNlYXJjaHwxfHxoZWFsdGh5JTIwZm9vZHxlbnwwfHx8fDE2NzUwNzAzNDR8MA&ixlib=rb-4.0.3&q=80&w=1080",
       "imageHint": "healthy food"
+    },
+    {
+      "id": "8",
+      "description": "A person cooking in a kitchen.",
+      "imageUrl": "https://images.unsplash.com/photo-1625631976982-c6df1654a6ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb29raW5nJTIwcGVyc29ufGVufDB8fHx8MTc2MjU4MzYzNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cooking person"
+    },
+    {
+      "id": "9",
+      "description": "A well-presented dish ready to be served.",
+      "imageUrl": "https://images.unsplash.com/photo-1761095596582-293739e6f31f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwbGF0ZWQlMjBkaXNofGVufDB8fHx8MTc2MjUzNzMxM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plated dish"
     }
   ]
 }

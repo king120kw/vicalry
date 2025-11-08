@@ -10,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Flame } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -43,6 +42,7 @@ const recipe = {
 
 export default function RecipeDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
+  const { id } = params;
 
   return (
     <div className="space-y-6 pb-24">
@@ -118,7 +118,7 @@ export default function RecipeDetailPage({ params }: { params: { id: string } })
 
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t">
         <Button asChild size="lg" className="w-full h-12 rounded-full bg-primary text-black font-bold">
-          <Link href={`/cook/${params.id}/start`}>Start Cooking</Link>
+          <Link href={`/cook/${id}/start`}>Start Cooking</Link>
         </Button>
       </div>
     </div>

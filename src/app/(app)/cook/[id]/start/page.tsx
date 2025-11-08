@@ -56,6 +56,7 @@ export default function GuidedCookingPage({ params }: { params: { id: string } }
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const currentStep = recipeSteps[currentStepIndex];
   const progress = ((currentStep.step) / recipeSteps.length) * 100;
+  const { id } = params;
 
   const goToNextStep = () => {
     if (currentStepIndex < recipeSteps.length - 1) {
@@ -72,7 +73,7 @@ export default function GuidedCookingPage({ params }: { params: { id: string } }
   return (
     <div className="flex flex-col h-screen bg-background">
       <header className="p-4 flex items-center gap-4 border-b">
-        <Link href={`/cook/${params.id}`}>
+        <Link href={`/cook/${id}`}>
           <Button variant="ghost" size="icon">
             <X />
           </Button>

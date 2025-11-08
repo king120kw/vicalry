@@ -149,6 +149,15 @@ export default function ScanFoodPage() {
         {!capturedImage && (
             <div className="relative w-full h-full">
                 {hasCameraPermission === undefined && <Skeleton className="w-full h-full bg-gray-800" />}
+                
+                <video
+                    ref={videoRef}
+                    className={cn("w-full h-full object-cover", hasCameraPermission ? 'block' : 'hidden')}
+                    autoPlay
+                    playsInline
+                    muted
+                />
+                
                 {hasCameraPermission === false && (
                     <div className="absolute inset-0 flex items-center justify-center p-4">
                         <Alert variant="destructive">
@@ -159,13 +168,6 @@ export default function ScanFoodPage() {
                         </Alert>
                     </div>
                 )}
-                <video
-                    ref={videoRef}
-                    className={cn("w-full h-full object-cover", hasCameraPermission ? 'block' : 'hidden')}
-                    autoPlay
-                    playsInline
-                    muted
-                />
                 <canvas ref={canvasRef} className="hidden" />
                 <div className={cn("absolute inset-0 bg-black shutter-effect", shutterEffect && "active")} />
             </div>
@@ -230,5 +232,3 @@ export default function ScanFoodPage() {
     </div>
   );
 }
-
-    

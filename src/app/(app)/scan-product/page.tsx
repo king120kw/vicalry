@@ -86,12 +86,11 @@ export default function ScanProductPage() {
   const { toast } = useToast();
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
   const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
+    if (videoRef.current && videoRef.current.srcObject) {
+      (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
     }
   }, []);
 
@@ -101,6 +100,7 @@ export default function ScanProductPage() {
       return;
     }
 
+    let stream: MediaStream | null = null;
     const enableCamera = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         console.error("Camera API not supported in this browser.");
@@ -109,27 +109,16 @@ export default function ScanProductPage() {
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
         });
-        streamRef.current = stream;
         setHasCameraPermission(true);
 
         if (videoRef.current) {
-          videoRef.current.pause();
           videoRef.current.srcObject = stream;
-
-          await new Promise<void>(resolve => {
-            if (videoRef.current) {
-                videoRef.current.onloadedmetadata = () => {
-                    resolve();
-                };
-            }
-          });
-
           await videoRef.current.play().catch(err => {
-            console.warn("Auto-play blocked:", err);
-            toast({
+             console.warn("Auto-play was prevented:", err);
+             toast({
               variant: "destructive",
               title: "Camera Error",
               description: "Could not start camera. Please check permissions and try again."
@@ -150,9 +139,11 @@ export default function ScanProductPage() {
     enableCamera();
 
     return () => {
-      stopCamera();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
     };
-  }, [isScannerActive, toast, stopCamera]);
+  }, [isScannerActive, toast]);
 
 
   const handleScan = useCallback((barcode: string) => {
@@ -162,7 +153,6 @@ export default function ScanProductPage() {
     setScannedCode(barcode);
     setIsProcessing(true);
     toast({ title: "Barcode Detected!", description: "Identifying product..." });
-    stopCamera();
 
     setTimeout(() => {
       const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
@@ -174,7 +164,7 @@ export default function ScanProductPage() {
         toast({ variant: "destructive", title: "Product Not Found", description: "This barcode is not in our database." });
       }
     }, 1500);
-  }, [isProcessing, scannedCode, toast, stopCamera, product]);
+  }, [isProcessing, scannedCode, toast, product]);
   
   const handleScanAgain = useCallback(() => {
     setProduct(null);

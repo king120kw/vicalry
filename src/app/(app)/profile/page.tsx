@@ -1,105 +1,83 @@
+"use client";
+
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import { ChevronRight, LogOut, Heart, FileText, Utensils } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/firebase";
 
-const userProfileData = {
-  name: "Aisha Ahmed",
-  email: "aisha.ahmed@example.com",
-  age: 28,
-  weight: 65, // kg
-  height: 168, // cm
-  gender: "Female",
-  goals: ["Improve Diet Quality", "Increase Energy Levels"],
-  activityLevel: "Lightly Active",
-  memberSince: "2023-01-15",
-};
-
-const ProfileItem = ({ label, value }: { label: string; value: string | number }) => (
-  <div className="flex justify-between py-2">
-    <span className="text-muted-foreground">{label}</span>
-    <span className="font-medium">{value}</span>
-  </div>
-);
+const menuItems = [
+  { label: "Daily Intake", icon: Utensils, href: "/daily-intake" },
+  { label: "My Meals", icon: Utensils, href: "/my-meals" },
+  { label: "Nutrition Report", icon: FileText, href: "/progress" },
+  { label: "Favorites Food", icon: Heart, href: "/favorites" },
+];
 
 export default function ProfilePage() {
-  const userAvatar = PlaceHolderImages.find((p) =>
-    p.imageHint.includes("profile")
-  );
+  const router = useRouter();
+  const auth = useAuth();
+  
+  const handleLogout = () => {
+    if (auth) {
+      auth.signOut().then(() => {
+        router.push('/login');
+      });
+    }
+  }
 
   return (
-    <>
-      <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">
+    <div className="p-4">
+      <div className="flex items-center justify-between mb-8">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ChevronRight className="h-6 w-6 rotate-180" />
+        </Button>
+        <h1 className="text-xl font-bold">
           My Profile
         </h1>
+        <Button variant="ghost" size="icon">
+            <div className="h-6 w-6 bg-primary/20 rounded-full"/>
+        </Button>
       </div>
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card className="md:col-span-1">
-          <CardContent className="pt-6 flex flex-col items-center text-center">
-            {userAvatar && (
-              <Image
-                src={userAvatar.imageUrl}
-                alt="User avatar"
-                width={128}
-                height={128}
-                className="rounded-full mb-4"
-                data-ai-hint={userAvatar.imageHint}
-              />
-            )}
-            <h2 className="text-2xl font-bold font-headline">{userProfileData.name}</h2>
-            <p className="text-muted-foreground">{userProfileData.email}</p>
-            <p className="text-sm text-muted-foreground mt-2">
-              Member since {new Date(userProfileData.memberSince).toLocaleDateString()}
-            </p>
-            <Button className="mt-4">Edit Profile</Button>
-          </CardContent>
-        </Card>
 
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle>Account Information</CardTitle>
-            <CardDescription>
-              Your personal and health-related information.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      <div className="text-center mb-8">
+        <Avatar className="h-24 w-24 mx-auto mb-4 border-4 border-primary">
+            <AvatarImage src="https://picsum.photos/seed/akshay/200" alt="Akshay Rajput" />
+            <AvatarFallback>AR</AvatarFallback>
+        </Avatar>
+        <h2 className="text-2xl font-bold">Akshay Rajput</h2>
+        <p className="text-muted-foreground">akshay.rajput@example.com</p>
+      </div>
+
+      <Card>
+          <CardContent className="p-4">
             <div className="space-y-2">
-              <ProfileItem label="Full Name" value={userProfileData.name} />
-              <Separator />
-              <ProfileItem label="Email Address" value={userProfileData.email} />
-              <Separator />
-              <ProfileItem label="Gender" value={userProfileData.gender} />
-               <Separator />
-               <h3 className="text-lg font-semibold pt-4">Health Metrics</h3>
-               <ProfileItem label="Age" value={`${userProfileData.age} years`} />
-              <Separator />
-              <ProfileItem label="Weight" value={`${userProfileData.weight} kg`} />
-              <Separator />
-              <ProfileItem label="Height" value={`${userProfileData.height} cm`} />
-              <Separator />
-              <h3 className="text-lg font-semibold pt-4">Goals & Activity</h3>
-               <div className="flex justify-between py-2">
-                <span className="text-muted-foreground">Goals</span>
-                <div className="flex flex-wrap gap-2 justify-end max-w-[70%]">
-                    {userProfileData.goals.map(goal => <Badge key={goal} variant="secondary">{goal}</Badge>)}
+                {menuItems.map(item => (
+                    <Link href={item.href} key={item.label}>
+                       <div className="flex items-center p-3 hover:bg-secondary rounded-lg">
+                           <div className="bg-primary/10 text-primary p-2 rounded-full">
+                               <item.icon className="h-5 w-5" />
+                           </div>
+                           <span className="ml-4 font-semibold">{item.label}</span>
+                           <ChevronRight className="ml-auto h-5 w-5 text-muted-foreground" />
+                       </div>
+                    </Link>
+                ))}
+                 <div className="flex items-center p-3 hover:bg-secondary rounded-lg cursor-pointer" onClick={handleLogout}>
+                    <div className="bg-primary/10 text-primary p-2 rounded-full">
+                        <LogOut className="h-5 w-5" />
+                    </div>
+                    <span className="ml-4 font-semibold">Log out</span>
+                    <ChevronRight className="ml-auto h-5 w-5 text-muted-foreground" />
                 </div>
-              </div>
-              <Separator />
-              <ProfileItem label="Activity Level" value={userProfileData.activityLevel} />
-
             </div>
           </CardContent>
-        </Card>
-      </div>
-    </>
+      </Card>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppLogo } from '@/components/icons';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -8,43 +8,58 @@ import { useAuth } from '@/firebase';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 
 export default function WelcomePage() {
   const router = useRouter();
   const auth = useAuth();
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
     if (!auth) return;
 
     const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
       if (user) {
-        router.replace('/dashboard');
+        // To avoid flash of welcome screen for logged in users
+        // router.replace('/dashboard');
+      } else {
+        // No user, show the welcome screen
+        setShow(true);
       }
     });
+
+    // Simple auto-redirect for already logged-in users on first load
+    if (auth.currentUser) {
+        router.replace('/dashboard');
+    } else {
+        setShow(true);
+    }
 
     return () => unsubscribe();
   }, [auth, router]);
   
+  if (!show) {
+    return null; // Or a loading spinner
+  }
+
   return (
-    <div className="relative flex flex-col items-center justify-between min-h-screen w-full bg-background text-foreground overflow-hidden">
-      <Image 
-        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxoZWFsdGh5JTIwZm9vZHxlbnwwfHx8fDE3NjI1MDMxNDR8MA"
-        alt="Healthy food background"
-        fill
-        className="object-cover z-0"
-        data-ai-hint="healthy food background"
-      />
-      <div className="absolute inset-0 bg-black/60 z-10"></div>
+    <div className="relative flex flex-col items-center justify-between min-h-screen w-full bg-background text-foreground overflow-hidden p-6">
+        <div className="w-full" />
       
-      <div className="relative z-20 flex flex-col items-center justify-center flex-grow text-center px-4 text-white">
-        <AppLogo className="h-32 w-32 text-primary" />
-        <h1 className="text-5xl font-headline font-bold mt-4">VicCalary</h1>
-        <p className="mt-2 text-lg text-white/90">Nutrition and spirituality for a balanced life.</p>
+      <div className="relative z-20 flex flex-col items-center justify-center flex-grow text-center px-4">
+        <div className="relative h-48 w-48">
+            <Image src="https://picsum.photos/seed/bowl/200" alt="fruit bowl" fill className="object-contain" />
+        </div>
+        <h1 className="text-3xl font-bold mt-4">Track Your Nutrition, <br/>Transform Your <span className="text-primary">Health</span></h1>
+        <p className="mt-2 text-md text-muted-foreground">Stay healthy by tracking every meal.</p>
       </div>
 
-      <div className="relative z-20 w-full p-6">
-        <Button asChild size="lg" className="w-full font-bold text-lg h-14 rounded-full">
-            <Link href="/signup">Get Started</Link>
+      <div className="relative z-20 w-full p-6 space-y-4">
+        <Button asChild size="lg" className="w-full font-bold text-lg h-14 rounded-full bg-primary text-black hover:bg-primary/90">
+            <Link href="/signup">Continue <ChevronRight className="ml-2" /></Link>
+        </Button>
+        <Button asChild variant="ghost" size="lg" className="w-full font-bold text-lg h-14 rounded-full">
+            <Link href="/login">Skip</Link>
         </Button>
       </div>
     </div>

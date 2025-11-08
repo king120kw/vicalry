@@ -1,4 +1,5 @@
-import data from './placeholder-images.json';
+// This file is kept for compatibility but is no longer used for images.
+// Images are now linked directly or come from APIs.
 
 export type ImagePlaceholder = {
   id: string;
@@ -7,4 +8,4 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
-export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+export const PlaceHolderImages: ImagePlaceholder[] = [];

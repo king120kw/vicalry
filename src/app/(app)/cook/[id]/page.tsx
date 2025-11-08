@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -8,9 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Flame } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const recipe = {
   id: "1",
@@ -19,6 +21,7 @@ const recipe = {
   cookTime: "30 min",
   calories: 550,
   servings: 4,
+  image: "https://images.unsplash.com/photo-1572449043416-55f2685c94cf?q=80&w=2787&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   imageHint: "plated dish",
   ingredients: [
     { quantity: "1 tbsp", name: "Green curry paste" },
@@ -39,32 +42,28 @@ const recipe = {
 
 
 export default function RecipeDetailPage({ params }: { params: { id: string } }) {
-  const image = PlaceHolderImages.find(p => p.imageHint === recipe.imageHint);
+  const router = useRouter();
 
   return (
     <div className="space-y-6 pb-24">
       <div className="relative h-64 w-full">
-         {image && (
             <Image
-                src={image.imageUrl}
+                src={recipe.image}
                 alt={recipe.title}
                 fill
                 className="object-cover"
-                data-ai-hint={image.imageHint}
+                data-ai-hint={recipe.imageHint}
             />
-         )}
          <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-         <Link href="/cook" className="absolute top-4 left-4 z-10">
-            <Button variant="ghost" size="icon" className="bg-background/50 backdrop-blur-sm rounded-full">
-                <ArrowLeft />
-            </Button>
-         </Link>
+         <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 bg-background/50 backdrop-blur-sm rounded-full" onClick={() => router.back()}>
+            <ArrowLeft />
+         </Button>
       </div>
 
        <div className="p-4 -mt-16 space-y-4">
-        <Card className="relative z-10 shadow-xl">
+        <Card className="relative z-10 shadow-xl rounded-2xl">
           <CardHeader>
-            <CardTitle className="text-3xl font-headline">{recipe.title}</CardTitle>
+            <CardTitle className="text-3xl">{recipe.title}</CardTitle>
             <CardDescription>{recipe.description}</CardDescription>
             <div className="flex items-center gap-6 pt-2">
                 <div className="flex items-center gap-2 text-muted-foreground">
@@ -79,7 +78,7 @@ export default function RecipeDetailPage({ params }: { params: { id: string } })
           </CardHeader>
         </Card>
 
-        <Card>
+        <Card className="rounded-2xl">
             <CardHeader>
                 <CardTitle>Ingredients</CardTitle>
                 <CardDescription>For {recipe.servings} servings</CardDescription>
@@ -96,7 +95,7 @@ export default function RecipeDetailPage({ params }: { params: { id: string } })
             </CardContent>
         </Card>
 
-         <Card>
+         <Card className="rounded-2xl">
             <CardHeader>
                 <CardTitle>Nutrition per Serving</CardTitle>
             </CardHeader>
@@ -115,11 +114,10 @@ export default function RecipeDetailPage({ params }: { params: { id: string } })
                 </div>
             </CardContent>
         </Card>
-
        </div>
 
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t">
-        <Button asChild size="lg" className="w-full">
+        <Button asChild size="lg" className="w-full h-12 rounded-full bg-primary text-black font-bold">
           <Link href={`/cook/${params.id}/start`}>Start Cooking</Link>
         </Button>
       </div>

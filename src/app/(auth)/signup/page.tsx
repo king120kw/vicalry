@@ -4,16 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { AppLogo } from "@/components/icons";
 import { useAuth } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
@@ -47,56 +38,49 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="w-full max-w-md p-4">
-        <div className="text-center mb-8">
-            <AppLogo className="h-16 w-16 mx-auto text-primary" />
-            <h1 className="text-3xl font-headline font-bold mt-4">Create your Account</h1>
-            <p className="text-muted-foreground">Join us to start your balanced life journey.</p>
-        </div>
-        <Card>
+    <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
+       <div className="text-center mb-8">
+        <AppLogo className="h-10 w-auto mx-auto" />
+      </div>
+      <h1 className="text-2xl font-bold text-center mb-2">Create an account</h1>
+      <p className="text-muted-foreground text-center mb-8">Let's get started</p>
         <form onSubmit={handleSignup}>
-            <CardHeader>
-                <CardTitle>Sign Up</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="name@example.com" 
-                    required 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
+            <div className="grid gap-4">
+                <div className="grid gap-2">
+                    <Input 
+                        id="email" 
+                        type="email" 
+                        placeholder="Email" 
+                        required 
+                        className="bg-secondary h-12"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                </div>
+                <div className="grid gap-2">
+                    <Input 
+                        id="password" 
+                        type="password" 
+                        placeholder="Password"
+                        required 
+                        className="bg-secondary h-12"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                </div>
             </div>
-            <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input 
-                    id="password" 
-                    type="password" 
-                    required 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
+            <div className="flex flex-col gap-4 mt-8">
+                <Button className="w-full bg-primary text-white hover:bg-primary/90 font-bold h-12 rounded-full" type="submit" disabled={isPending}>
+                    {isPending ? 'Creating Account...' : 'Sign Up'}
+                </Button>
+                <div className="text-center text-sm">
+                    Already have an account?{" "}
+                    <Link href="/login" className="font-bold text-primary">
+                    Login
+                    </Link>
+                </div>
             </div>
-            </CardContent>
-            <CardFooter className="flex flex-col gap-4">
-            <Button className="w-full font-bold" type="submit" disabled={isPending}>
-                {isPending ? 'Creating Account...' : 'Sign Up'}
-            </Button>
-            <div className="text-center text-sm text-muted-foreground">
-                Already have an account?{" "}
-                <Link href="/login" className="underline text-primary font-medium">
-                Log In
-                </Link>
-            </div>
-            </CardFooter>
         </form>
-        </Card>
-         <Button variant="link" size="sm" className="w-full mt-4" asChild>
-            <Link href="/">Back to Welcome</Link>
-        </Button>
     </div>
   );
 }

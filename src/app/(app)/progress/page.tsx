@@ -15,163 +15,94 @@ import {
   ChartTooltipContent,
   ChartConfig
 } from "@/components/ui/chart"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+
 
 const calorieData = [
-  { day: "Mon", goal: 2200, consumed: 1800 },
-  { day: "Tue", goal: 2200, consumed: 2100 },
-  { day: "Wed", goal: 2200, consumed: 1950 },
-  { day: "Thu", goal: 2200, consumed: 2250 },
-  { day: "Fri", goal: 2200, consumed: 2000 },
-  { day: "Sat", goal: 2200, consumed: 2400 },
-  { day: "Sun", goal: 2200, consumed: 2150 },
-]
-
-const waterData = [
-  { day: "Mon", goal: 8, consumed: 6 },
-  { day: "Tue", goal: 8, consumed: 8 },
-  { day: "Wed", goal: 8, consumed: 7 },
-  { day: "Thu", goal: 8, consumed: 9 },
-  { day: "Fri", goal: 8, consumed: 8 },
-  { day: "Sat", goal: 8, consumed: 10 },
-  { day: "Sun", goal: 8, consumed: 7 },
-]
-
-const activityData = [
-  { day: "Mon", goal: 30, completed: 25 },
-  { day: "Tue", goal: 30, completed: 45 },
-  { day: "Wed", goal: 30, completed: 30 },
-  { day: "Thu", goal: 30, completed: 35 },
-  { day: "Fri", goal: 30, completed: 20 },
-  { day: "Sat", goal: 30, completed: 60 },
-  { day: "Sun", goal: 30, completed: 30 },
-]
-
-const weightData = [
-  { date: "Week 1", weight: 75.5 },
-  { date: "Week 2", weight: 75.1 },
-  { date: "Week 3", weight: 74.8 },
-  { date: "Week 4", weight: 74.5 },
-  { date: "Week 5", weight: 74.2 },
-  { date: "Week 6", weight: 74.0 },
+  { day: "Mon", kcal: 1800 },
+  { day: "Tue", kcal: 2100 },
+  { day: "Wed", kcal: 1950 },
+  { day: "Thu", kcal: 2250 },
+  { day: "Fri", kcal: 2000 },
+  { day: "Sat", kcal: 2400 },
+  { day: "Sun", kcal: 2150 },
 ]
 
 const chartConfig: ChartConfig = {
-  consumed: {
-    label: "Consumed",
-    color: "hsl(var(--chart-1))",
-  },
-  goal: {
-    label: "Goal",
-    color: "hsl(var(--muted))",
-  },
-  completed: {
-    label: "Completed",
-    color: "hsl(var(--chart-1))",
-  },
-   weight: {
-    label: "Weight (kg)",
-    color: "hsl(var(--chart-1))",
-  },
+  kcal: {
+    label: "KCal",
+    color: "hsl(var(--primary))",
+  }
 }
 
 export default function ProgressPage() {
+  const router = useRouter();
   return (
-    <>
+    <div className="p-4 space-y-6">
       <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">Your Progress</h1>
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-bold mx-auto">
+          Progress
+        </h1>
+        <div className="w-10"/>
       </div>
-      <Tabs defaultValue="calories" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
-          <TabsTrigger value="calories">Calories</TabsTrigger>
-          <TabsTrigger value="water">Water</TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
-          <TabsTrigger value="weight">Weight</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="calories">
-          <Card>
-            <CardHeader>
-              <CardTitle>Weekly Calorie Intake</CardTitle>
-              <CardDescription>Consumed vs. Goal (kcal)</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-                <BarChart accessibilityLayer data={calorieData}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="day" tickLine={false} tickMargin={10} axisLine={false} />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="goal" fill="var(--color-goal)" radius={4} />
-                  <Bar dataKey="consumed" fill="var(--color-consumed)" radius={4} />
-                </BarChart>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="water">
-          <Card>
-            <CardHeader>
-              <CardTitle>Weekly Water Intake</CardTitle>
-              <CardDescription>Glasses consumed vs. Goal</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-                <BarChart accessibilityLayer data={waterData}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="day" tickLine={false} tickMargin={10} axisLine={false} />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="goal" fill="var(--color-goal)" radius={4} />
-                  <Bar dataKey="consumed" fill="var(--color-consumed)" radius={4} />
-                </BarChart>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-        </TabsContent>
+      
+      <div className="grid grid-cols-2 gap-4 text-center">
+        <Card className="bg-primary/10 border-primary/0">
+          <CardContent className="pt-6">
+            <p className="text-3xl font-bold text-primary">10%</p>
+            <p className="text-sm text-muted-foreground mt-1">Intake</p>
+          </CardContent>
+        </Card>
+         <Card className="bg-accent/10 border-accent/0">
+          <CardContent className="pt-6">
+            <p className="text-3xl font-bold text-accent">199</p>
+            <p className="text-sm text-muted-foreground mt-1">Kcal Burned</p>
+          </CardContent>
+        </Card>
+      </div>
 
-         <TabsContent value="activity">
-          <Card>
-            <CardHeader>
-              <CardTitle>Weekly Activity</CardTitle>
-              <CardDescription>Minutes completed vs. Goal</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-                <BarChart accessibilityLayer data={activityData}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="day" tickLine={false} tickMargin={10} axisLine={false} />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="goal" fill="var(--color-goal)" radius={4} />
-                  <Bar dataKey="completed" fill="var(--color-consumed)" radius={4} />
-                </BarChart>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-        </TabsContent>
+       <Card>
+        <CardHeader>
+          <CardTitle>Calorie History</CardTitle>
+          <CardDescription>Your calorie intake over the past week.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+            <LineChart accessibilityLayer data={calorieData}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="day" tickLine={false} tickMargin={10} axisLine={false} />
+              <YAxis domain={['dataMin - 200', 'dataMax + 200']} hide />
+              <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+              <Line dataKey="kcal" type="monotone" stroke="hsl(var(--primary))" strokeWidth={3} dot={{r: 5}} activeDot={{r: 7}} />
+            </LineChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+      
+       <div className="grid grid-cols-2 gap-4">
+         <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Heart Rate</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">105 <span className="text-sm text-muted-foreground">bpm</span></p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Sleep</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">8<span className="text-sm text-muted-foreground">hr</span> 3<span className="text-sm text-muted-foreground">min</span></p>
+          </CardContent>
+        </Card>
+      </div>
 
-        <TabsContent value="weight">
-          <Card>
-            <CardHeader>
-              <CardTitle>Weight Fluctuation</CardTitle>
-              <CardDescription>Your weight trend over the past weeks (kg)</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-                <LineChart accessibilityLayer data={weightData} margin={{ left: 12, right: 12 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
-                  <YAxis domain={['dataMin - 1', 'dataMax + 1']} />
-                  <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                  <Line dataKey="weight" type="monotone" stroke="var(--color-weight)" strokeWidth={2} dot={true} />
-                </LineChart>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-    </>
+    </div>
   )
 }

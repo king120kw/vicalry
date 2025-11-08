@@ -47,52 +47,52 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full max-w-md p-4">
+    <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
       <div className="text-center mb-8">
-        <AppLogo className="h-20 w-20 mx-auto text-primary" />
-        <h1 className="text-3xl font-headline font-bold mt-4">Welcome Back</h1>
-        <p className="text-muted-foreground">Log in to continue your journey</p>
+        <AppLogo className="h-10 w-auto mx-auto" />
       </div>
-      <Card className="shadow-2xl">
-        <form onSubmit={handleLogin}>
-          <CardContent className="grid gap-4 pt-6">
+      <h1 className="text-2xl font-bold text-center mb-2">Welcome Back!</h1>
+      <p className="text-muted-foreground text-center mb-8">Login to your account</p>
+      <form onSubmit={handleLogin}>
+          <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="aisha.ahmed@example.com" 
+                placeholder="Email" 
                 required 
-                className="bg-background"
+                className="bg-secondary h-12"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
               <Input 
                 id="password" 
                 type="password" 
+                placeholder="Password"
                 required 
-                className="bg-background" 
+                className="bg-secondary h-12" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 />
             </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
-            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold" type="submit" disabled={isPending}>
-              {isPending ? 'Logging in...' : 'Log In'}
+            <Link href="#" className="text-primary text-sm font-semibold text-right">
+              Forgot Password?
+            </Link>
+          </div>
+          <div className="flex flex-col gap-4 mt-8">
+            <Button className="w-full bg-primary text-white hover:bg-primary/90 font-bold h-12 rounded-full" type="submit" disabled={isPending}>
+              {isPending ? 'Logging in...' : 'Login'}
             </Button>
             <div className="text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <Link href="/signup" className="underline text-primary">
+              Don’t have an account?{" "}
+              <Link href="/signup" className="font-bold text-primary">
                 Sign up
               </Link>
             </div>
-          </CardFooter>
+          </div>
         </form>
-      </Card>
     </div>
   );
 }

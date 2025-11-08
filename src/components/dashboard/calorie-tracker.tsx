@@ -23,8 +23,8 @@ export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) 
   const percentage = Math.round((consumed / goal) * 100);
 
   const chartData = [
-    { type: "consumed", value: consumed, fill: "hsl(var(--accent))" },
-    { type: "remaining", value: remaining, fill: "hsl(var(--primary))" },
+    { type: "consumed", value: consumed, fill: "hsl(var(--primary))" },
+    { type: "remaining", value: remaining, fill: "hsl(var(--secondary))" },
   ]
   const chartConfig = {
     consumed: { label: "Consumed" },
@@ -59,7 +59,7 @@ export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) 
         </div>
         <div className="flex-1 ml-4">
           <p className="text-muted-foreground">Today's Target</p>
-          <p className="text-2xl font-bold font-headline">{goal} Kcal</p>
+          <p className="text-2xl font-bold">{goal} Kcal</p>
         </div>
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm pt-0 pb-4 text-center">

@@ -29,8 +29,9 @@ import {
   recommendHealthierAlternatives,
   RecommendHealthierAlternativesOutput,
 } from "@/ai/flows/recommend-healthier-alternatives";
-import { ThumbsUp, Lightbulb } from "lucide-react";
+import { ThumbsUp, Lightbulb, ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   productName: z.string().min(2, "Product name is required."),
@@ -42,6 +43,7 @@ export default function ScanProductPage() {
     useState<RecommendHealthierAlternativesOutput | null>(null);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,13 +75,17 @@ export default function ScanProductPage() {
   }
 
   return (
-    <>
-      <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">
-          Healthier Alternatives Finder
+    <div className="p-4">
+       <div className="flex items-center justify-between mb-8">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-bold">
+          Find Alternatives
         </h1>
+        <div className="w-10" />
       </div>
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-8">
         <Card>
           <CardHeader>
             <CardTitle>Enter Product Details</CardTitle>
@@ -174,6 +180,6 @@ export default function ScanProductPage() {
           </CardContent>
         </Card>
       </div>
-    </>
+    </div>
   );
 }

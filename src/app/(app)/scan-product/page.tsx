@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,26 +18,44 @@ import BarcodeScanner from "@/components/barcode-scanner";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-// Mock product data
+// Expanded mock product data
 const MOCK_PRODUCT_DATA: { [key: string]: any } = {
-  "8901058843224": {
-    name: "Sugary Cereal",
-    brand: "BrandName",
-    calories: 400,
-    imageUrl: "https://picsum.photos/seed/cereal/400",
-    imageHint: "cereal box",
-    nutrition: "High in sugar, low in fiber.",
-    category: "Food",
-  },
-  "default": {
-    name: "Unknown Product",
-    brand: "Unknown",
-    calories: 0,
-    imageUrl: "https://picsum.photos/seed/unknown/400",
-    imageHint: "product package",
-    nutrition: "Could not retrieve nutritional information.",
-    category: "Unknown",
-  }
+    "9556174802212": {
+        name: "Quaker Instant Oatmeal",
+        brand: "Quaker",
+        calories: 150,
+        imageUrl: "https://picsum.photos/seed/oats/400",
+        imageHint: "oatmeal box",
+        nutrition: "A good source of fiber and whole grains.",
+        category: "Breakfast Food",
+    },
+    "8992761134007": {
+        name: "Indomie Mi Goreng",
+        brand: "Indomie",
+        calories: 380,
+        imageUrl: "https://picsum.photos/seed/noodles/400",
+        imageHint: "instant noodles",
+        nutrition: "High in sodium and carbohydrates.",
+        category: "Instant Meal",
+    },
+    "030000018488": {
+        name: "Coca-Cola Classic",
+        brand: "Coca-Cola",
+        calories: 140,
+        imageUrl: "https://picsum.photos/seed/coke/400",
+        imageHint: "soda can",
+        nutrition: "High in sugar, zero nutritional value.",
+        category: "Beverage",
+    },
+    "default": {
+        name: "Unknown Product",
+        brand: "Unknown",
+        calories: 0,
+        imageUrl: "https://picsum.photos/seed/unknown/400",
+        imageHint: "product package",
+        nutrition: "Could not retrieve nutritional information.",
+        category: "Unknown",
+    }
 };
 
 type Product = {
@@ -64,12 +82,15 @@ export default function ScanProductPage() {
     setIsProcessing(true);
     toast({ title: "Barcode Detected!", description: "Identifying product..." });
 
-    // Simulate network delay
     setTimeout(() => {
         const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
         setProduct(fetchedProduct);
         setIsProcessing(false);
-        toast({ title: "Product Found!", description: fetchedProduct.name });
+        if (fetchedProduct.name !== "Unknown Product") {
+            toast({ title: "Product Found!", description: fetchedProduct.name });
+        } else {
+            toast({ variant: "destructive", title: "Product Not Found", description: "This barcode is not in our database." });
+        }
     }, 1500);
   }, [isProcessing, product, toast]);
 
@@ -105,7 +126,6 @@ export default function ScanProductPage() {
             {showScanner ? (
                  <BarcodeScanner
                     onScan={handleScan}
-                    active={!scannedCode}
                  />
             ) : (
                 isProcessing && (
@@ -146,7 +166,7 @@ export default function ScanProductPage() {
                     </div>
                 </CardContent>
                 <CardFooter className="grid grid-cols-2 gap-3">
-                    <Button className="w-full" onClick={handleAddToDay}>Add to Day</Button>
+                    <Button className="w-full" onClick={handleAddToDay} disabled={product.name === 'Unknown Product'}>Add to Day</Button>
                     <Button variant="outline" className="w-full" onClick={handleScanAgain}>
                         <RefreshCw className="mr-2 h-4 w-4"/>
                         Scan Again

@@ -86,40 +86,35 @@ export default function ScanProductPage() {
   const { toast } = useToast();
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-
+  
   const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
     }
   }, []);
 
   useEffect(() => {
-    if (!isScannerActive) {
-      stopCamera();
-      return;
-    }
-
+    let stream: MediaStream | null = null;
+  
     const enableCamera = async () => {
+      if (!isScannerActive) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         console.error("Camera API not supported in this browser.");
         setHasCameraPermission(false);
         return;
       }
-
+      
+      setHasCameraPermission(undefined);
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
         });
-        streamRef.current = stream;
         setHasCameraPermission(true);
-
+  
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(err => {
-             console.warn("Auto-play was prevented:", err);
-          });
         }
       } catch (error) {
         console.error("Error accessing camera:", error);
@@ -131,13 +126,15 @@ export default function ScanProductPage() {
         });
       }
     };
-
+  
     enableCamera();
-
+  
     return () => {
-      stopCamera();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
     };
-  }, [isScannerActive, toast, stopCamera]);
+  }, [isScannerActive, toast]);
 
 
   const handleScan = useCallback((barcode: string) => {
@@ -270,5 +267,3 @@ export default function ScanProductPage() {
     </div>
   );
 }
-
-    

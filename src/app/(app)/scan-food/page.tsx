@@ -152,7 +152,7 @@ export default function ScanFoodPage() {
                 
                 <video
                     ref={videoRef}
-                    className={cn("w-full h-full object-cover", hasCameraPermission ? 'block' : 'hidden')}
+                    className={cn("w-full h-full object-cover", hasCameraPermission === true ? 'block' : 'hidden')}
                     autoPlay
                     playsInline
                     muted
@@ -187,7 +187,7 @@ export default function ScanFoodPage() {
                     size="lg"
                     className="rounded-full w-20 h-20 border-4 border-white bg-white/20 hover:bg-white/30 backdrop-blur-sm"
                     onClick={handleCapture}
-                    disabled={!hasCameraPermission}
+                    disabled={hasCameraPermission !== true}
                     aria-label="Capture photo"
                 >
                     <Camera className="h-8 w-8 text-white" />

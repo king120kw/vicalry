@@ -33,39 +33,54 @@ export default function ScanFoodPage() {
   const [shutterEffect, setShutterEffect] = useState(false);
   const router = useRouter();
 
-  const startVideoStream = useCallback(async () => {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && videoRef.current) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-        });
-        setHasCameraPermission(true);
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      } catch (error) {
-        console.error("Error accessing camera:", error);
-        setHasCameraPermission(false);
-        toast({
+  const getCameraPermission = useCallback(async () => {
+    // Set loading state for permission
+    setHasCameraPermission(undefined); 
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      console.error("Camera not supported on this browser.");
+      setHasCameraPermission(false);
+      toast({
           variant: "destructive",
-          title: "Camera Access Denied",
-          description: "Please enable camera permissions in your browser settings.",
-        });
+          title: "Camera Not Supported",
+          description: "Your browser does not support camera access.",
+      });
+      return;
+    }
+    
+    try {
+      // This line will trigger the browser's permission prompt
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        // The play() call is crucial to start the live preview.
+        await videoRef.current.play();
       }
-    } else {
-        setHasCameraPermission(false);
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      setHasCameraPermission(false);
+      toast({
+        variant: "destructive",
+        title: "Camera Access Denied",
+        description: "Please enable camera permissions in your browser settings.",
+      });
     }
   }, [toast]);
   
   useEffect(() => {
-    startVideoStream();
+    // When the component mounts, request camera permission.
+    getCameraPermission();
 
     return () => {
+      // Clean up: stop the camera stream when the component unmounts.
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [startVideoStream]);
+  }, [getCameraPermission]);
 
   const processImage = useCallback((dataUri: string) => {
     setAnalysis(null);
@@ -148,18 +163,24 @@ export default function ScanFoodPage() {
 
       <main className="w-full h-full flex-1 flex items-center justify-center">
         <div className="relative w-full h-full">
-          {hasCameraPermission === undefined && <Skeleton className="w-full h-full bg-gray-800" />}
           
           <video
               ref={videoRef}
-              className={cn("w-full h-full object-cover", capturedImage ? 'hidden' : 'block')}
+              className={cn("w-full h-full object-cover", capturedImage || hasCameraPermission !== true ? 'hidden' : 'block')}
               autoPlay
               playsInline
               muted
           />
           
+          {hasCameraPermission === undefined && (
+             <div className="flex flex-col items-center justify-center h-full text-center p-4">
+                <Loader2 className="h-10 w-10 animate-spin mb-4"/>
+                <p>Requesting camera access...</p>
+            </div>
+          )}
+
           {hasCameraPermission === false && (
-              <div className={cn("absolute inset-0 flex items-center justify-center p-4", capturedImage ? 'hidden' : 'block')}>
+              <div className={cn("absolute inset-0 flex items-center justify-center p-4", capturedImage ? 'hidden' : 'flex')}>
                   <Alert variant="destructive">
                       <AlertTitle>Camera Access Required</AlertTitle>
                       <AlertDescription>
@@ -232,3 +253,5 @@ export default function ScanFoodPage() {
     </div>
   );
 }
+
+    

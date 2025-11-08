@@ -13,6 +13,7 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Image from "next/image";
+import { useUser } from "@/firebase";
 
 const chartData = [
   { day: "Mon", kcal: 1800 },
@@ -43,19 +44,21 @@ const weekDates = [
 
 
 export default function DashboardPage() {
+  const { user } = useUser();
+
   return (
     <div className="space-y-6 p-4">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/profile">
              <Avatar className="h-12 w-12 border-2 border-primary">
-                <AvatarImage src="https://picsum.photos/seed/1/100/100" data-ai-hint="profile picture" />
-                <AvatarFallback>AR</AvatarFallback>
+                <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/1/100/100"} data-ai-hint="profile picture" />
+                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
           </Link>
           <div>
-            <p className="text-sm text-muted-foreground">Welcome</p>
-            <h1 className="text-lg font-bold">Akshay Rajput</h1>
+            <p className="text-sm text-muted-foreground">Welcome Back!</p>
+            <h1 className="text-lg font-bold font-headline">{user?.displayName || "User"}</h1>
           </div>
         </div>
         <div className="flex gap-2">
@@ -81,8 +84,8 @@ export default function DashboardPage() {
                 <circle cx="60" cy="60" r="54" fill="none" stroke="url(#gradient)" strokeWidth="12" strokeDasharray="339.292" strokeDashoffset={339.292 * (1 - 1721/2213)} strokeLinecap="round" transform="rotate(-90 60 60)" />
              </svg>
              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <Image src="https://picsum.photos/seed/avocado/100/100" alt="avocado" width={60} height={60} className="rounded-full absolute -top-2 -left-2" />
-                <Image src="https://picsum.photos/seed/avocado2/100/100" alt="avocado" width={60} height={60} className="rounded-full absolute -bottom-4 -right-6" />
+                <Image src="https://picsum.photos/seed/avocado/100/100" alt="avocado" width={60} height={60} className="rounded-full absolute -top-2 -left-2" data-ai-hint="avocado" />
+                <Image src="https://picsum.photos/seed/avocado2/100/100" alt="avocado" width={60} height={60} className="rounded-full absolute -bottom-4 -right-6" data-ai-hint="avocado fruit" />
 
                 <span className="text-4xl font-bold">1721</span>
                 <span className="text-sm text-muted-foreground">of 2213 Kcal</span>
@@ -106,7 +109,7 @@ export default function DashboardPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle className="font-bold text-xl">Track your diet journey</CardTitle>
+          <CardTitle className="font-bold text-xl font-headline">Track your diet journey</CardTitle>
         </CardHeader>
         <CardContent>
             <ChartContainer config={chartConfig} className="w-full h-40 -ml-4">
@@ -145,10 +148,10 @@ export default function DashboardPage() {
             <Card className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className="bg-primary/20 p-3 rounded-full">
-                        <Image src="https://picsum.photos/seed/breakfast/100" width={24} height={24} alt="breakfast" className="rounded-full" />
+                        <Image src="https://picsum.photos/seed/breakfast/100" width={24} height={24} alt="breakfast" className="rounded-full" data-ai-hint="breakfast food" />
                     </div>
                     <div>
-                        <p className="font-bold">Add Breakfast</p>
+                        <p className="font-bold font-headline">Add Breakfast</p>
                         <p className="text-sm text-muted-foreground">Recommended 400-600 kcal</p>
                     </div>
                 </div>
@@ -161,10 +164,10 @@ export default function DashboardPage() {
             <Card className="p-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className="bg-primary/20 p-3 rounded-full">
-                        <Image src="https://picsum.photos/seed/lunch/100" width={24} height={24} alt="lunch" className="rounded-full" />
+                        <Image src="https://picsum.photos/seed/lunch/100" width={24} height={24} alt="lunch" className="rounded-full" data-ai-hint="healthy lunch" />
                     </div>
                     <div>
-                        <p className="font-bold">Add Lunch</p>
+                        <p className="font-bold font-headline">Add Lunch</p>
                         <p className="text-sm text-muted-foreground">Recommended 400-600 kcal</p>
                     </div>
                 </div>

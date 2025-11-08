@@ -1,262 +1,209 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
-  ChevronRight,
-  Barcode,
   Camera,
+  Barcode,
   ChefHat,
-  Calendar,
-  ChevronLeft,
+  Wallet,
+  ChevronRight,
+  Moon,
+  Sun,
 } from 'lucide-react';
-import {
-  Line,
-  LineChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  ResponsiveContainer,
-} from 'recharts';
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Image from 'next/image';
 import { useUser } from '@/firebase';
-
-const chartData = [
-  { day: 'Mon', kcal: 1800 },
-  { day: 'Tue', kcal: 1600 },
-  { day: 'Wed', kcal: 2000 },
-  { day: 'Thu', kcal: 1500 },
-  { day: 'Fri', kcal: 2100 },
-  { day: 'Sat', kcal: 1700 },
-  { day: 'Sun', kcal: 1900 },
-];
-
-const chartConfig = {
-  kcal: {
-    label: 'Kcal',
-    color: 'hsl(var(--primary))',
-  },
-} satisfies ChartConfig;
-
-const weekDates = [
-  { day: 'Mon', date: 12 },
-  { day: 'Tue', date: 13 },
-  { day: 'Wed', date: 14 },
-  { day: 'Thu', date: 15 },
-  { day: 'Fri', date: 16 },
-  { day: 'Sat', date: 17 },
-  { day: 'Sun', date: 18 },
-];
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from '@/components/ui/carousel';
+import { useState, useEffect } from 'react';
 
 const coreFeatures = [
   {
     href: '/scan-food',
     icon: Camera,
-    label: 'Scan Food',
-    description: 'Use your camera to identify a meal',
+    label: 'Camera',
   },
   {
     href: '/scan-product',
     icon: Barcode,
-    label: 'Scan Barcode',
-    description: "Scan a product's barcode",
+    label: 'Barcode',
   },
   {
     href: '/cook',
     icon: ChefHat,
-    label: 'Cook a Recipe',
-    description: 'Follow a guided recipe',
+    label: 'Cook',
+  },
+  {
+    href: '/budget',
+    icon: Wallet,
+    label: 'Budget',
   },
 ];
 
+const suggestedFoods = [
+    { id: 1, name: 'Oatmeal with Berries', type: 'Breakfast', calories: 320, image: 'https://picsum.photos/seed/oats/400/300', imageHint: 'oatmeal berries' },
+    { id: 2, name: 'Grilled Chicken Salad', type: 'Lunch', calories: 450, image: 'https://picsum.photos/seed/salad/400/300', imageHint: 'chicken salad' },
+    { id: 3, name: 'Salmon with Asparagus', type: 'Dinner', calories: 550, image: 'https://picsum.photos/seed/salmon/400/300', imageHint: 'salmon asparagus' },
+    { id: 4, name: 'Avocado Toast', type: 'Breakfast', calories: 280, image: 'https://picsum.photos/seed/avocado-toast/400/300', imageHint: 'avocado toast' },
+]
+
 export default function DashboardPage() {
   const { user } = useUser();
+  const [greeting, setGreeting] = useState('');
+  const [greetingIcon, setGreetingIcon] = useState<React.ReactNode>(null);
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) {
+      setGreeting('Good Morning');
+      setGreetingIcon(<Sun className="h-5 w-5 text-yellow-400" />);
+    } else if (hour < 18) {
+      setGreeting('Good Afternoon');
+      setGreetingIcon(<Sun className="h-5 w-5 text-orange-400" />);
+    } else {
+      setGreeting('Good Evening');
+      setGreetingIcon(<Moon className="h-5 w-5 text-blue-300" />);
+    }
+  }, []);
 
   return (
     <div className="space-y-6 p-4">
+      {/* Time-aware welcome bar */}
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/profile">
-            <Avatar className="h-12 w-12 border-2 border-primary">
-              <AvatarImage
-                src={user?.photoURL || 'https://picsum.photos/seed/1/100/100'}
-                data-ai-hint="profile picture"
-              />
-              <AvatarFallback>
-                {user?.displayName?.charAt(0) || 'U'}
-              </AvatarFallback>
-            </Avatar>
-          </Link>
           <div>
-            <p className="text-sm text-muted-foreground">Welcome Back!</p>
-            <h1 className="text-lg font-bold font-headline">
-              {user?.displayName || 'User'}
+            <div className="flex items-center gap-2">
+                <p className="text-lg text-muted-foreground">{greeting}</p>
+                {greetingIcon}
+            </div>
+            <h1 className="text-2xl font-bold font-headline">
+              {user?.displayName || 'Najib'}
             </h1>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Link href="/settings">
-            <Button variant="outline" size="icon" className="rounded-full">
-              <ChevronRight className="h-5 w-5" />
-            </Button>
-          </Link>
-        </div>
+        <Link href="/profile">
+          <Avatar className="h-12 w-12 border-2 border-primary">
+            <AvatarImage
+              src={user?.photoURL || 'https://picsum.photos/seed/2/100/100'}
+              data-ai-hint="profile picture"
+            />
+            <AvatarFallback>
+              {user?.displayName?.charAt(0) || 'N'}
+            </AvatarFallback>
+          </Avatar>
+        </Link>
       </header>
 
-      <div className="relative text-center">
-        <div className="relative inline-block">
-          <svg className="h-64 w-64" viewBox="0 0 120 120">
-            <defs>
-              <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="hsl(var(--accent))" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" />
-              </linearGradient>
-            </defs>
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
-              fill="none"
-              stroke="hsl(var(--secondary))"
-              strokeWidth="12"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
-              fill="none"
-              stroke="url(#gradient)"
-              strokeWidth="12"
-              strokeDasharray="339.292"
-              strokeDashoffset={339.292 * (1 - 1721 / 2213)}
-              strokeLinecap="round"
-              transform="rotate(-90 60 60)"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <Image
-              src="https://picsum.photos/seed/avocado/100/100"
-              alt="avocado"
-              width={60}
-              height={60}
-              className="rounded-full absolute -top-2 -left-2"
-              data-ai-hint="avocado"
-            />
-            <Image
-              src="https://picsum.photos/seed/avocado2/100/100"
-              alt="avocado"
-              width={60}
-              height={60}
-              className="rounded-full absolute -bottom-4 -right-6"
-              data-ai-hint="avocado fruit"
-            />
-
-            <span className="text-4xl font-bold">1721</span>
-            <span className="text-sm text-muted-foreground">of 2213 Kcal</span>
-          </div>
-        </div>
-        <div className="flex justify-around mt-4">
-          <div>
-            <p className="font-bold">70/90g</p>
-            <p className="text-sm text-muted-foreground">Protein</p>
-          </div>
-          <div>
-            <p className="font-bold">10/10g</p>
-            <p className="text-sm text-muted-foreground">Fats</p>
-          </div>
-          <div>
-            <p className="font-bold">99/90g</p>
-            <p className="text-sm text-muted-foreground">Carbs</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
+      {/* Hero Progress Card */}
+      <Card className="shadow-lg rounded-2xl overflow-hidden">
+        <CardContent className="p-6 flex items-center gap-4 bg-gradient-to-br from-primary/10 to-background">
+            <div className="relative">
+                <svg className="h-24 w-24" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="hsl(var(--secondary))" strokeWidth="12" />
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="hsl(var(--primary))" strokeWidth="12" strokeDasharray="339.292" strokeDashoffset={339.292 * (1 - 850 / 2200)} strokeLinecap="round" transform="rotate(-90 60 60)" />
+                </svg>
+                 <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-2xl font-bold">850</span>
+                    <span className="text-xs text-muted-foreground">kcal</span>
+                </div>
+            </div>
+            <div className="flex-1 space-y-1">
+                <p className="text-muted-foreground text-sm">Today's Target</p>
+                <p className="text-2xl font-bold">2200 kcal</p>
+                <p className="text-xs text-muted-foreground font-medium pt-1">Stay consistent — your goal is in reach!</p>
+            </div>
+        </CardContent>
+      </Card>
+      
+      {/* Feature Row */}
+      <div className="grid grid-cols-4 gap-4">
         {coreFeatures.map((feature) => (
           <Link href={feature.href} key={feature.label}>
-            <Card className="hover:bg-secondary aspect-square flex flex-col items-center justify-center text-center p-2">
-                <div className="bg-primary/20 text-primary p-3 rounded-xl mb-2">
-                  <feature.icon className="h-6 w-6" />
-                </div>
-                <p className="font-bold text-sm">{feature.label}</p>
-            </Card>
+            <div className="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-secondary transition-colors aspect-square justify-center">
+              <div className="bg-primary/20 text-primary p-4 rounded-full">
+                <feature.icon className="h-6 w-6" />
+              </div>
+              <p className="font-bold text-sm">{feature.label}</p>
+              {feature.label === 'Budget' && <Badge variant="secondary" className="text-xs">₫150,000</Badge>}
+            </div>
           </Link>
         ))}
       </div>
 
+      {/* Food Suggestion Carousel */}
+       <div>
+         <Carousel opts={{ loop: true, align: 'center' }} className="w-full">
+            <CarouselContent className="-ml-2">
+                {suggestedFoods.map((food) => (
+                <CarouselItem key={food.id} className="pl-4 basis-3/4">
+                    <Card className="rounded-2xl overflow-hidden group">
+                        <div className="relative h-48 w-full">
+                             <Image src={food.image} alt={food.name} fill className="object-cover transition-transform group-hover:scale-105" data-ai-hint={food.imageHint}/>
+                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                             <Badge variant="secondary" className="absolute top-2 left-2">{food.type} • {food.calories} kcal</Badge>
+                        </div>
+                        <div className="p-4 bg-card">
+                            <h3 className="font-bold">{food.name}</h3>
+                            <div className="grid grid-cols-2 gap-2 mt-3">
+                                <Button size="sm">Cook</Button>
+                                <Button size="sm" variant="outline">Add</Button>
+                            </div>
+                        </div>
+                    </Card>
+                </CarouselItem>
+                ))}
+            </CarouselContent>
+            </Carousel>
+       </div>
+
+
+      {/* Budget & Progress Section */}
+      <div className="space-y-4">
+        <Card>
+            <CardContent className="p-4 space-y-2">
+                <div className="flex justify-between items-center text-sm">
+                    <p className="font-medium">Budget</p>
+                    <p><span className="font-bold">₫80,000</span> of ₫150,000</p>
+                </div>
+                <Progress value={(80000 / 150000) * 100} />
+            </CardContent>
+        </Card>
+         <Card>
+            <CardContent className="p-4 space-y-2">
+                <div className="flex justify-between items-center text-sm">
+                    <p className="font-medium">Nutrition</p>
+                    <p><span className="font-bold">1600</span> of 2200 kcal</p>
+                </div>
+                <Progress value={(1600 / 2200) * 100} />
+            </CardContent>
+        </Card>
+      </div>
+
+      {/* Qur’an & Hadith Section */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-bold text-xl font-headline">
-            Track your diet journey
-          </CardTitle>
+          <CardTitle className="text-lg">Daily Guidance 🌙</CardTitle>
         </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="w-full h-40 -ml-4">
-            <ResponsiveContainer>
-              <LineChart
-                data={chartData}
-                margin={{ top: 5, right: 20, left: -20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="day"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12 }}
-                />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Line
-                  type="monotone"
-                  dataKey="kcal"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={3}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartContainer>
+        <CardContent className="space-y-3">
+            <p className="text-lg text-right font-arabic">إِنَّ اللَّهَ مَعَ الصَّابِرِينَ</p>
+            <p className="text-sm">"Indeed, Allah is with the patient."</p>
+            <p className="text-xs text-muted-foreground italic">Qur’an 2:153</p>
+            <Badge variant="outline">Chosen for discipline and gratitude</Badge>
         </CardContent>
       </Card>
-
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="icon">
-          <ChevronLeft />
-        </Button>
-        <div className="flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-primary" />
-          <span className="font-bold">Aug 2024</span>
-        </div>
-        <Button variant="ghost" size="icon">
-          <ChevronRight />
-        </Button>
-      </div>
-
-      <div className="flex justify-between text-center">
-        {weekDates.map((d) => (
-          <div
-            key={d.day}
-            className={`p-2 rounded-lg w-12 ${
-              d.date === 15 ? 'bg-primary text-black' : ''
-            }`}
-          >
-            <p className="text-sm text-muted-foreground">{d.day}</p>
-            <p className="font-bold">{d.date}</p>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

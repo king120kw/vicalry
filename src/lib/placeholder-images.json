@@ -1,1 +1,36 @@
-{}
+{
+  "foodImages": [
+    {
+      "id": 1,
+      "name": "Oatmeal with Berries",
+      "type": "Breakfast",
+      "calories": 320,
+      "image": "https://picsum.photos/seed/oats/400/300",
+      "imageHint": "oatmeal berries"
+    },
+    {
+      "id": 2,
+      "name": "Grilled Chicken Salad",
+      "type": "Lunch",
+      "calories": 450,
+      "image": "https://picsum.photos/seed/salad/400/300",
+      "imageHint": "chicken salad"
+    },
+    {
+      "id": 3,
+      "name": "Salmon with Asparagus",
+      "type": "Dinner",
+      "calories": 550,
+      "image": "https://picsum.photos/seed/salmon/400/300",
+      "imageHint": "salmon asparagus"
+    },
+    {
+      "id": 4,
+      "name": "Avocado Toast",
+      "type": "Breakfast",
+      "calories": 280,
+      "image": "https://picsum.photos/seed/avocado-toast/400/300",
+      "imageHint": "avocado toast"
+    }
+  ]
+}

@@ -44,7 +44,8 @@ export default function SignupPage() {
   return (
     <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
        <div className="text-center mb-8">
-        <AppLogo className="h-10 w-auto mx-auto" />
+        <AppLogo className="h-16 w-auto mx-auto" />
+        <h1 className="text-2xl font-bold mt-4">VicCalary</h1>
       </div>
       <h1 className="text-2xl font-bold text-center mb-2">Create an account</h1>
       <p className="text-muted-foreground text-center mb-8">Let's get started</p>

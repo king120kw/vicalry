@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Search, Plus, BarChart, User } from "lucide-react";
+import { Home, MessageSquare, Calendar, User, Search, Barcode, ChefHat, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/dashboard", icon: Home },
-  { href: "/search", icon: Search },
-  { href: "/add", icon: Plus },
-  { href: "/progress", icon: BarChart },
-  { href: "/profile", icon: User },
+  { href: "/dashboard", icon: Home, label: "Home" },
+  { href: "/chat", icon: MessageSquare, label: "Chat" },
+  { href: "/calendar", icon: Calendar, label: "Calendar" },
+  { href: "/profile", icon: User, label: "Profile" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -23,22 +22,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <nav className="relative flex items-center justify-around h-20 max-w-lg mx-auto">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
-            if (item.href === '/add') {
-                return (
-                    <Link key={item.href} href={item.href} className="-mt-8">
-                        <div className="bg-primary text-black rounded-full h-16 w-16 flex items-center justify-center shadow-lg shadow-primary/50">
-                            <item.icon className="h-8 w-8" />
-                        </div>
-                    </Link>
-                )
-            }
             return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex flex-col items-center justify-center gap-1 transition-all w-16 h-16"
+                  className={cn("flex flex-col items-center justify-center gap-1 transition-all w-16 h-16 rounded-lg", isActive ? "text-primary" : "text-muted-foreground hover:text-primary/80")}
                 >
-                  <item.icon className={cn("h-6 w-6", isActive ? "text-primary" : "text-muted-foreground")} />
+                  <item.icon className="h-6 w-6" />
+                  <span className="text-xs font-medium">{item.label}</span>
                 </Link>
             )
           })}

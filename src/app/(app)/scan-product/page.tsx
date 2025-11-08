@@ -112,7 +112,7 @@ export default function ScanProductPage() {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
         });
-        streamRef.current = stream; // Save stream to ref
+        streamRef.current = stream;
         setHasCameraPermission(true);
 
         if (videoRef.current) {
@@ -134,7 +134,6 @@ export default function ScanProductPage() {
 
     enableCamera();
 
-    // Return cleanup function to stop the stream
     return () => {
       stopCamera();
     };
@@ -144,6 +143,7 @@ export default function ScanProductPage() {
   const handleScan = useCallback((barcode: string) => {
     if (isProcessing || (scannedCode === barcode && product)) return;
     
+    stopCamera();
     setIsScannerActive(false);
     setScannedCode(barcode);
     setIsProcessing(true);
@@ -159,7 +159,7 @@ export default function ScanProductPage() {
         toast({ variant: "destructive", title: "Product Not Found", description: "This barcode is not in our database." });
       }
     }, 1500);
-  }, [isProcessing, scannedCode, toast, product]);
+  }, [isProcessing, scannedCode, toast, product, stopCamera]);
   
   const handleScanAgain = useCallback(() => {
     setProduct(null);

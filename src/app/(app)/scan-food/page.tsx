@@ -34,6 +34,8 @@ export default function ScanFoodPage() {
   const router = useRouter();
 
   useEffect(() => {
+    let stream: MediaStream | null = null;
+    
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         console.error("Camera API not supported in this browser.");
@@ -41,7 +43,7 @@ export default function ScanFoodPage() {
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
         });
         setHasCameraPermission(true);
@@ -62,14 +64,14 @@ export default function ScanFoodPage() {
     getCameraPermission();
 
     return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
     }
   }, [toast]);
   
   const processImage = useCallback((dataUri: string) => {
+    setAnalysis(null); // Reset previous analysis
     startTransition(async () => {
       try {
         const result = await analyzeFoodFromCamera({ photoDataUri: dataUri });
@@ -85,7 +87,6 @@ export default function ScanFoodPage() {
           title: "Analysis Failed",
           description: "Could not analyze the image. Please try again.",
         });
-        // Reset on failure
         setCapturedImage(null);
         setAnalysis(null);
       }
@@ -146,32 +147,30 @@ export default function ScanFoodPage() {
       </header>
 
       <main className="w-full h-full flex-1 flex items-center justify-center">
-        {!capturedImage && (
-            <div className="relative w-full h-full">
-                {hasCameraPermission === undefined && <Skeleton className="w-full h-full bg-gray-800" />}
-                
-                <video
-                    ref={videoRef}
-                    className={cn("w-full h-full object-cover", hasCameraPermission === true ? 'block' : 'hidden')}
-                    autoPlay
-                    playsInline
-                    muted
-                />
-                
-                {hasCameraPermission === false && (
-                    <div className="absolute inset-0 flex items-center justify-center p-4">
-                        <Alert variant="destructive">
-                            <AlertTitle>Camera Access Required</AlertTitle>
-                            <AlertDescription>
-                                Please allow camera access to use this feature. You can still upload an image using the 'Browse' button.
-                            </AlertDescription>
-                        </Alert>
-                    </div>
-                )}
-                <canvas ref={canvasRef} className="hidden" />
-                <div className={cn("absolute inset-0 bg-black shutter-effect", shutterEffect && "active")} />
-            </div>
-        )}
+        <div className={cn("relative w-full h-full", capturedImage ? 'hidden' : 'block')}>
+          {hasCameraPermission === undefined && <Skeleton className="w-full h-full bg-gray-800" />}
+          
+          <video
+              ref={videoRef}
+              className="w-full h-full object-cover"
+              autoPlay
+              playsInline
+              muted
+          />
+          
+          {hasCameraPermission === false && (
+              <div className="absolute inset-0 flex items-center justify-center p-4">
+                  <Alert variant="destructive">
+                      <AlertTitle>Camera Access Required</AlertTitle>
+                      <AlertDescription>
+                          Please allow camera access to use this feature. You can still upload an image using the 'Browse' button.
+                      </AlertDescription>
+                  </Alert>
+              </div>
+          )}
+          <canvas ref={canvasRef} className="hidden" />
+          <div className={cn("absolute inset-0 bg-black shutter-effect", shutterEffect && "active")} />
+        </div>
 
         {capturedImage && (
             <img src={capturedImage} alt="Captured food" className="w-full h-full object-contain" />

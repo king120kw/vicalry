@@ -27,10 +27,14 @@ export default function SignupPage() {
       router.push("/onboarding");
     } catch (error: any) {
       console.error("Signup failed:", error);
+      let description = "Could not create account. Please try again.";
+      if (error.code === 'auth/email-already-in-use') {
+        description = "This email address is already in use. Please try logging in.";
+      }
       toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: error.message || "Could not create account. Please try again.",
+        description: description,
       });
     } finally {
         setIsPending(false);

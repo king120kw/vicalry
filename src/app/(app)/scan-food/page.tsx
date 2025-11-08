@@ -26,7 +26,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ScanFoodPage() {
   const [preview, setPreview] = useState<string | null>(null);
-  const [file, setFile] = useState<File | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeFoodFromCameraOutput | null>(
     null
   );
@@ -40,12 +39,12 @@ export default function ScanFoodPage() {
   useEffect(() => {
     if (activeTab === "camera") {
       const getCameraPermission = async () => {
+        if (!navigator.mediaDevices) {
+            setHasCameraPermission(false);
+            console.warn("Media devices not supported");
+            return;
+        }
         try {
-          // Temporarily adding this to get around a build error
-          if (!navigator.mediaDevices) {
-             setHasCameraPermission(false);
-             return;
-          }
           const stream = await navigator.mediaDevices.getUserMedia({ video: true });
           setHasCameraPermission(true);
 
@@ -59,19 +58,23 @@ export default function ScanFoodPage() {
       };
       getCameraPermission();
     } else {
-      // Stop camera stream when switching away
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
         videoRef.current.srcObject = null;
       }
     }
+     return () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
+    };
   }, [activeTab]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
-      setFile(selectedFile);
       setAnalysis(null);
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -129,7 +132,7 @@ export default function ScanFoodPage() {
   
   const CameraView = () => (
     <div className="space-y-4">
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl border-4 border-muted bg-muted">
         <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
         {hasCameraPermission === false && (
            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
@@ -147,8 +150,8 @@ export default function ScanFoodPage() {
               </AlertDescription>
           </Alert>
       )}
-      <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
-        <Camera className="mr-2 h-4 w-4" />
+      <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full" size="lg">
+        <Camera className="mr-2 h-5 w-5" />
         Capture Photo
       </Button>
     </div>
@@ -164,15 +167,15 @@ export default function ScanFoodPage() {
 
   return (
     <>
-      <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">
+      <div className="flex items-center mb-6">
+        <h1 className="text-2xl font-bold font-headline">
           AI Food Scanner
         </h1>
       </div>
       <div className="grid gap-8 md:grid-cols-2">
-        <Card>
+        <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Your Meal</CardTitle>
+            <CardTitle className="font-headline">Your Meal</CardTitle>
             <CardDescription>
               Use your camera or upload a picture of your food.
             </CardDescription>
@@ -189,9 +192,9 @@ export default function ScanFoodPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Analysis</CardTitle>
+            <CardTitle className="font-headline">Analysis Results</CardTitle>
             <CardDescription>
               Review the nutritional information and AI insights.
             </CardDescription>
@@ -219,7 +222,7 @@ export default function ScanFoodPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <h3 className="text-2xl font-bold font-headline text-primary">{analysis.foodName}</h3>
-                    <Badge variant={analysis.suitable ? "default" : "destructive"}>
+                    <Badge variant={analysis.suitable ? "default" : "destructive"} className={`bg-opacity-20 ${analysis.suitable ? 'bg-primary text-primary' : 'bg-destructive text-destructive'}`}>
                         {analysis.suitable ? (
                             <CheckCircle className="mr-2 h-4 w-4"/>
                         ) : (
@@ -246,7 +249,7 @@ export default function ScanFoodPage() {
             )}
           </CardContent>
           <CardFooter>
-            <Button onClick={handleAnalysis} disabled={isPending || !preview} className="w-full">
+            <Button onClick={handleAnalysis} disabled={isPending || !preview} className="w-full" size="lg">
               {isPending ? "Analyzing..." : "Analyze Food"}
             </Button>
           </CardFooter>

@@ -1,22 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { TrendingUp } from "lucide-react"
-import { Label, Pie, PieChart } from "recharts"
+import { Pie, PieChart } from "recharts"
 
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card"
 import {
   ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
 } from "@/components/ui/chart"
+import { Button } from "../ui/button"
+import { Plus } from "lucide-react"
 
 interface CalorieTrackerProps {
     consumed: number;
@@ -25,89 +20,44 @@ interface CalorieTrackerProps {
 
 export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) {
   const remaining = Math.max(0, goal - consumed);
-  const percentage = Math.round((consumed / goal) * 100);
 
   const chartData = [
     { type: "consumed", value: consumed, fill: "hsl(var(--chart-1))" },
-    { type: "remaining", value: remaining, fill: "hsl(var(--muted))" },
+    { type: "remaining", value: remaining, fill: "hsl(var(--secondary))" },
   ]
-
   const chartConfig = {
-    consumed: {
-      label: "Consumed",
-    },
-    remaining: {
-      label: "Remaining",
-    },
+    consumed: { label: "Consumed" },
+    remaining: { label: "Remaining" },
   }
 
   return (
-    <Card className="flex flex-col lg:col-span-2 shadow-lg">
-      <CardHeader className="items-center pb-0">
-        <CardTitle className="font-headline">Calorie Intake</CardTitle>
-        <CardDescription>Today&apos;s Progress</CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1 pb-0">
+    <Card className="flex items-center p-4 bg-gradient-to-r from-orange-400 to-primary text-primary-foreground">
+      <div className="flex-1">
+        <p>Calories</p>
+        <p className="text-2xl font-bold">{consumed} <span className="text-sm font-normal">kcal</span></p>
+        <p className="text-sm opacity-80">left {remaining} kcal</p>
+      </div>
+      <div className="relative">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square max-h-[250px]"
+          className="mx-auto aspect-square h-24"
         >
           <PieChart>
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-            />
             <Pie
               data={chartData}
               dataKey="value"
               nameKey="type"
-              innerRadius="60%"
-              strokeWidth={5}
+              innerRadius="70%"
+              strokeWidth={2}
               startAngle={90}
               endAngle={450}
-              cornerRadius={8}
-            >
-              <Label
-                content={({ viewBox }) => {
-                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                    return (
-                      <>
-                        <text
-                          x={viewBox.cx}
-                          y={viewBox.cy}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          className="fill-foreground text-3xl font-bold"
-                        >
-                          {consumed.toLocaleString()}
-                        </text>
-                        <text
-                          x={viewBox.cx}
-                          y={(viewBox.cy || 0) + 20}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          className="fill-muted-foreground text-sm"
-                        >
-                          kcal
-                        </text>
-                      </>
-                    )
-                  }
-                }}
-              />
-            </Pie>
+            />
           </PieChart>
         </ChartContainer>
-      </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm pt-4">
-        <div className="flex items-center gap-2 font-medium leading-none">
-          {percentage}% of your daily goal
-          <TrendingUp className="h-4 w-4" />
-        </div>
-        <div className="leading-none text-muted-foreground">
-          You have {remaining.toLocaleString()} kcal remaining.
-        </div>
-      </CardFooter>
+      </div>
+      <Button variant="ghost" size="icon" className="absolute right-6 bottom-[-20px] bg-white text-primary rounded-full w-12 h-12 shadow-lg">
+        <Plus className="w-6 h-6" />
+      </Button>
     </Card>
   )
 }

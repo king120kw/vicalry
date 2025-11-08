@@ -8,7 +8,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -28,7 +27,7 @@ export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) 
   const percentage = Math.round((consumed / goal) * 100);
 
   const chartData = [
-    { type: "consumed", value: consumed, fill: "hsl(var(--primary))" },
+    { type: "consumed", value: consumed, fill: "hsl(var(--chart-1))" },
     { type: "remaining", value: remaining, fill: "hsl(var(--muted))" },
   ]
 
@@ -42,7 +41,7 @@ export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) 
   }
 
   return (
-    <Card className="flex flex-col lg:col-span-2">
+    <Card className="flex flex-col lg:col-span-2 shadow-lg">
       <CardHeader className="items-center pb-0">
         <CardTitle className="font-headline">Calorie Intake</CardTitle>
         <CardDescription>Today&apos;s Progress</CardDescription>
@@ -65,6 +64,7 @@ export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) 
               strokeWidth={5}
               startAngle={90}
               endAngle={450}
+              cornerRadius={8}
             >
               <Label
                 content={({ viewBox }) => {
@@ -98,7 +98,7 @@ export default function CalorieTracker({ consumed, goal }: CalorieTrackerProps) 
           </PieChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
+      <CardFooter className="flex-col gap-2 text-sm pt-4">
         <div className="flex items-center gap-2 font-medium leading-none">
           {percentage}% of your daily goal
           <TrendingUp className="h-4 w-4" />

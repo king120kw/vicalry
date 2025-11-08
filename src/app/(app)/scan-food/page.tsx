@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,8 +19,10 @@ import {
   AnalyzeFoodFromCameraOutput,
 } from "@/ai/flows/analyze-food-from-camera";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, Camera } from "lucide-react";
+import { CheckCircle, XCircle, Camera, Upload, Video, VideoOff } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ScanFoodPage() {
   const [preview, setPreview] = useState<string | null>(null);
@@ -30,6 +32,41 @@ export default function ScanFoodPage() {
   );
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [activeTab, setActiveTab] = useState("camera");
+
+  useEffect(() => {
+    if (activeTab === "camera") {
+      const getCameraPermission = async () => {
+        try {
+          // Temporarily adding this to get around a build error
+          if (!navigator.mediaDevices) {
+             setHasCameraPermission(false);
+             return;
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+        }
+      };
+      getCameraPermission();
+    } else {
+      // Stop camera stream when switching away
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+      }
+    }
+  }, [activeTab]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -43,9 +80,26 @@ export default function ScanFoodPage() {
       reader.readAsDataURL(selectedFile);
     }
   };
+  
+  const handleCapture = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        const dataUri = canvas.toDataURL('image/png');
+        setPreview(dataUri);
+        setAnalysis(null);
+      }
+    }
+  };
+
 
   const handleAnalysis = () => {
-    if (!file || !preview) {
+    if (!preview) {
       toast({
         variant: "destructive",
         title: "No image selected",
@@ -72,6 +126,41 @@ export default function ScanFoodPage() {
       }
     });
   };
+  
+  const CameraView = () => (
+    <div className="space-y-4">
+      <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
+        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+        {hasCameraPermission === false && (
+           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
+             <VideoOff className="h-12 w-12 text-muted-foreground" />
+             <p className="text-muted-foreground mt-2">Camera access is disabled.</p>
+           </div>
+        )}
+      </div>
+      <canvas ref={canvasRef} style={{ display: 'none' }} />
+      {hasCameraPermission === false && (
+          <Alert variant="destructive">
+              <AlertTitle>Camera Access Required</AlertTitle>
+              <AlertDescription>
+                Please allow camera access in your browser settings to use this feature.
+              </AlertDescription>
+          </Alert>
+      )}
+      <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
+        <Camera className="mr-2 h-4 w-4" />
+        Capture Photo
+      </Button>
+    </div>
+  );
+
+  const UploadView = () => (
+     <div className="grid w-full items-center gap-1.5">
+        <Label htmlFor="picture">Picture</Label>
+        <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} />
+      </div>
+  );
+
 
   return (
     <>
@@ -83,20 +172,35 @@ export default function ScanFoodPage() {
       <div className="grid gap-8 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Upload Your Meal</CardTitle>
+            <CardTitle>Your Meal</CardTitle>
             <CardDescription>
-              Take a picture of your food and let our AI analyze it for you.
+              Use your camera or upload a picture of your food.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid w-full max-w-sm items-center gap-1.5">
-              <Label htmlFor="picture">Picture</Label>
-              <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} />
-            </div>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="camera"><Video className="mr-2 h-4 w-4"/>Camera</TabsTrigger>
+                <TabsTrigger value="upload"><Upload className="mr-2 h-4 w-4"/>Upload</TabsTrigger>
+              </TabsList>
+               <TabsContent value="camera" className="pt-4"><CameraView/></TabsContent>
+               <TabsContent value="upload" className="pt-4"><UploadView/></TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Analysis</CardTitle>
+            <CardDescription>
+              Review the nutritional information and AI insights.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             {preview && (
-              <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-                <Image src={preview} alt="Food preview" layout="fill" objectFit="cover" />
-              </div>
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
+                    <Image src={preview} alt="Food preview" layout="fill" objectFit="cover" />
+                </div>
             )}
              {!preview && (
               <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted flex flex-col items-center justify-center">
@@ -104,31 +208,15 @@ export default function ScanFoodPage() {
                 <p className="text-muted-foreground mt-2">Image preview will appear here</p>
               </div>
             )}
-          </CardContent>
-          <CardFooter>
-            <Button onClick={handleAnalysis} disabled={isPending || !preview}>
-              {isPending ? "Analyzing..." : "Analyze Food"}
-            </Button>
-          </CardFooter>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Nutritional Analysis</CardTitle>
-            <CardDescription>
-              Here&apos;s what our AI found in your meal.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            
             {isPending ? (
-              <div className="space-y-4">
-                <Skeleton className="h-8 w-3/4" />
-                <Skeleton className="h-6 w-1/2" />
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-2/4" />
                 <Skeleton className="h-4 w-1/4" />
-                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-4 w-full" />
               </div>
             ) : analysis ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <h3 className="text-2xl font-bold font-headline text-primary">{analysis.foodName}</h3>
                     <Badge variant={analysis.suitable ? "default" : "destructive"}>
@@ -141,23 +229,27 @@ export default function ScanFoodPage() {
                     </Badge>
                 </div>
                 <div>
-                  <p className="text-4xl font-bold text-accent">{analysis.calories}
-                  <span className="text-lg font-normal text-muted-foreground"> kcal</span></p>
-                  <p className="text-sm text-muted-foreground">Estimated calories</p>
+                  <p className="text-3xl font-bold">{analysis.calories}
+                  <span className="text-base font-normal text-muted-foreground"> kcal</span></p>
                 </div>
                 <div>
-                  <h4 className="font-semibold">Nutrition Details:</h4>
-                  <p className="text-muted-foreground">
+                  <h4 className="font-semibold text-sm">Nutrition Details:</h4>
+                  <p className="text-sm text-muted-foreground">
                     {analysis.nutritionInformation}
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full min-h-[200px]">
-                <p>Analysis results will be displayed here.</p>
+              <div className="text-center text-muted-foreground pt-4">
+                <p>Analysis results will be displayed after you submit an image.</p>
               </div>
             )}
           </CardContent>
+          <CardFooter>
+            <Button onClick={handleAnalysis} disabled={isPending || !preview} className="w-full">
+              {isPending ? "Analyzing..." : "Analyze Food"}
+            </Button>
+          </CardFooter>
         </Card>
       </div>
     </>

@@ -96,7 +96,10 @@ export default function ScanProductPage() {
   }, []);
 
   useEffect(() => {
-    let stream: MediaStream | null = null;
+    if (!isScannerActive) {
+      stopCamera();
+      return;
+    }
 
     const enableCamera = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -106,7 +109,7 @@ export default function ScanProductPage() {
       }
 
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
         });
         streamRef.current = stream;
@@ -144,16 +147,10 @@ export default function ScanProductPage() {
       }
     };
 
-    if (isScannerActive) {
-      enableCamera();
-    } else {
-      stopCamera();
-    }
+    enableCamera();
 
     return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-      }
+      stopCamera();
     };
   }, [isScannerActive, toast, stopCamera]);
 
@@ -288,5 +285,3 @@ export default function ScanProductPage() {
     </div>
   );
 }
-
-    

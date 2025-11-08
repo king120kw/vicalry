@@ -10,6 +10,9 @@ import {
   MessageSquare,
   Calendar,
   User as UserIcon,
+  BookOpen,
+  ChefHat,
+  Barcode,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -22,7 +25,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { useState }from 'react';
+import { useState, useEffect } from 'react';
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 
 
@@ -63,14 +66,18 @@ const suggestedFoods = [
 
 export default function DashboardPage() {
   const { user } = useUser();
-  const [date, setDate] = useState<Date | undefined>(new Date())
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [greeting, setGreeting] = useState('');
   
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 18) return "Good Afternoon";
-    return "Good Evening";
-  }
+  useEffect(() => {
+    const getGreeting = () => {
+      const hour = new Date().getHours();
+      if (hour < 12) return "Good Morning";
+      if (hour < 18) return "Good Afternoon";
+      return "Good Evening";
+    }
+    setGreeting(getGreeting());
+  }, []);
 
   return (
     <div className="space-y-6 p-4">
@@ -88,7 +95,7 @@ export default function DashboardPage() {
           </Avatar>
           <div>
             <h1 className="text-xl font-bold font-headline">
-              {getGreeting()}, {user?.displayName?.split(' ')[0] || 'Najib'}!
+              {greeting}, {user?.displayName?.split(' ')[0] || 'Najib'}!
             </h1>
              <p className="text-sm text-muted-foreground">Let's make today a healthy day!</p>
           </div>

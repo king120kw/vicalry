@@ -35,6 +35,12 @@
       "description": "A smiling person, suitable for a user profile picture.",
       "imageUrl": "https://images.unsplash.com/photo-1654110455429-cf322b40a906?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9maWxlJTIwcGljdHVyZXxlbnwwfHx8fDE3NjI1MzI3MDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "profile picture"
+    },
+    {
+      "id": "7",
+      "description": "A vibrant and healthy food bowl, perfect for a hero image.",
+      "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwzNDE5ODJ8MHwxfHNlYXJjaHwxfHxoZWFsdGh5JTIwZm9vZHxlbnwwfHx8fDE2NzUwNzAzNDR8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "healthy food"
     }
   ]
 }

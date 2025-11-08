@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { AppLogo } from '@/components/icons';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
+  const heroImage = PlaceHolderImages.find(p => p.imageHint.includes('healthy food'));
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -22,24 +26,32 @@ export default function Home() {
         </div>
       </header>
       <main className="flex-grow">
-        <section className="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center py-20 lg:py-32">
-          <div className="max-w-3xl">
-            <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tight text-foreground">
-              Nourish Your Body,
-              <span className="text-primary"> Elevate Your Soul</span>
-            </h1>
-            <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-              VicCalary is your personal guide to balanced nutrition and spiritual wellness. Track your meals with AI, get personalized insights, and find daily inspiration.
-            </p>
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" asChild>
-                <Link href="/signup">Get Started for Free</Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="/login">I have an account</Link>
-              </Button>
+        <section className="container mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center py-20 lg:py-32">
+            <div className="text-center lg:text-left">
+              <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tight text-foreground">
+                Nourish Your Body,
+                <span className="text-primary"> Elevate Your Soul</span>
+              </h1>
+              <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0">
+                VicCalary is your personal guide to balanced nutrition and spiritual wellness. Track your meals with AI, get personalized insights, and find daily inspiration.
+              </p>
+              <div className="mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <Button size="lg" asChild>
+                  <Link href="/signup">Get Started for Free</Link>
+                </Button>
+              </div>
             </div>
-          </div>
+            {heroImage && (
+              <div className="relative aspect-square max-w-md mx-auto lg:max-w-none lg:w-full">
+                <Image
+                  src={heroImage.imageUrl}
+                  alt="A vibrant salad bowl"
+                  fill
+                  className="object-cover rounded-3xl"
+                  data-ai-hint={heroImage.imageHint}
+                />
+              </div>
+            )}
         </section>
       </main>
       <footer className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-muted-foreground text-sm">

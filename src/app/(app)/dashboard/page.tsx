@@ -4,15 +4,12 @@ import {
   Card,
   CardContent,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import {
   Camera,
   Wallet,
   MessageSquare,
   Calendar,
   User as UserIcon,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -25,7 +22,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { useState, useEffect } from 'react';
+import { useState }from 'react';
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 
 
@@ -67,6 +64,13 @@ const suggestedFoods = [
 export default function DashboardPage() {
   const { user } = useUser();
   const [date, setDate] = useState<Date | undefined>(new Date())
+  
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 18) return "Good Afternoon";
+    return "Good Evening";
+  }
 
   return (
     <div className="space-y-6 p-4">
@@ -84,7 +88,7 @@ export default function DashboardPage() {
           </Avatar>
           <div>
             <h1 className="text-xl font-bold font-headline">
-              Hi, {user?.displayName?.split(' ')[0] || 'Najib'}
+              {getGreeting()}, {user?.displayName?.split(' ')[0] || 'Najib'}!
             </h1>
              <p className="text-sm text-muted-foreground">Let's make today a healthy day!</p>
           </div>

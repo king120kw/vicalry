@@ -49,8 +49,8 @@ export default function LoginPage() {
   return (
     <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
       <div className="text-center mb-8">
-        <AppLogo className="h-16 w-auto mx-auto" />
-        <h1 className="text-2xl font-bold mt-4">VicCalary</h1>
+        <AppLogo className="h-24 w-auto mx-auto" />
+        <h1 className="text-3xl font-bold mt-4 font-headline">VicCalary</h1>
       </div>
       <h1 className="text-2xl font-bold text-center mb-2">Welcome Back!</h1>
       <p className="text-muted-foreground text-center mb-8">Login to your account</p>
@@ -83,7 +83,7 @@ export default function LoginPage() {
             </Link>
           </div>
           <div className="flex flex-col gap-4 mt-8">
-            <Button className="w-full bg-primary text-white hover:bg-primary/90 font-bold h-12 rounded-full" type="submit" disabled={isPending}>
+            <Button className="w-full bg-primary text-black font-bold h-12 rounded-full" type="submit" disabled={isPending}>
               {isPending ? 'Logging in...' : 'Login'}
             </Button>
             <div className="text-center text-sm">

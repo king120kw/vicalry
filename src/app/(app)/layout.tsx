@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageSquare, Calendar, User, Search, Barcode, ChefHat, Wallet } from "lucide-react";
+import { Home, MessageSquare, Calendar, User as UserIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", icon: Home, label: "Home" },
   { href: "/chat", icon: MessageSquare, label: "Chat" },
   { href: "/calendar", icon: Calendar, label: "Calendar" },
-  { href: "/profile", icon: User, label: "Profile" },
+  { href: "/profile", icon: UserIcon, label: "Profile" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -26,9 +26,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn("flex flex-col items-center justify-center gap-1 transition-all w-16 h-16 rounded-lg", isActive ? "text-primary" : "text-muted-foreground hover:text-primary/80")}
+                  className={cn("flex flex-col items-center justify-center gap-1 transition-all w-20 h-16 rounded-lg transform active:scale-95", isActive ? "text-primary scale-105" : "text-muted-foreground hover:text-primary/80")}
                 >
-                  <item.icon className="h-6 w-6" />
+                  <item.icon className={cn("h-6 w-6 transition-transform", isActive ? "scale-110" : "")} />
                   <span className="text-xs font-medium">{item.label}</span>
                 </Link>
             )

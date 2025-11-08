@@ -4,15 +4,19 @@ import { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, ArrowRight, Timer, X } from "lucide-react";
+import { ArrowRight, ChefHat, Timer, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import TimerDialog from "@/components/cook/timer-dialog";
 
 const recipeSteps = [
     {
@@ -45,7 +49,7 @@ const recipeSteps = [
     },
     {
       step: 5,
-      instruction: "Stir in the fresh basil leaves. Serve hot with rice.",
+      instruction: "Stir in the fresh basil leaves. Serve hot with rice. Bon appétit!",
       image: "https://images.unsplash.com/photo-1572449043416-55f2685c94cf?q=80&w=2787&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       imageHint: "cooking person",
       duration: 30,
@@ -54,79 +58,92 @@ const recipeSteps = [
 
 export default function GuidedCookingPage({ params }: { params: { id: string } }) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [isTimerOpen, setIsTimerOpen] = useState(false);
+  const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
   const currentStep = recipeSteps[currentStepIndex];
   const progress = ((currentStep.step) / recipeSteps.length) * 100;
-  const { id } = params;
+  const router = useRouter();
+
+  const isLastStep = currentStepIndex === recipeSteps.length - 1;
 
   const goToNextStep = () => {
-    if (currentStepIndex < recipeSteps.length - 1) {
+    if (isLastStep) {
+        setIsFinishDialogOpen(true);
+    } else {
       setCurrentStepIndex(currentStepIndex + 1);
     }
   };
-
-  const goToPreviousStep = () => {
-    if (currentStepIndex > 0) {
-      setCurrentStepIndex(currentStepIndex - 1);
-    }
-  };
+  
+  const handleFinish = () => {
+    // Logic to add meal to day
+    console.log("Meal added to today's log!");
+    setIsFinishDialogOpen(false);
+    router.push('/dashboard');
+  }
 
   return (
     <div className="flex flex-col h-screen bg-background">
       <header className="p-4 flex items-center gap-4 border-b">
-        <Link href={`/cook/${id}`}>
+        <Link href={`/cook/${params.id}`}>
           <Button variant="ghost" size="icon">
             <X />
           </Button>
         </Link>
         <Progress value={progress} className="flex-1" />
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline" size="icon" className="rounded-full">
+        {currentStep.duration && (
+            <Button variant="outline" size="icon" className="rounded-full" onClick={() => setIsTimerOpen(true)}>
               <Timer />
             </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-                <DialogTitle>Timer</DialogTitle>
-            </DialogHeader>
-            <div className="text-center text-6xl font-bold font-mono py-8">
-                05:00
-            </div>
-             <div className="flex justify-center gap-4">
-                <Button>Start</Button>
-                <Button variant="outline">Reset</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        )}
       </header>
 
       <main className="flex-1 flex flex-col justify-between">
         <div className="p-6 text-center">
-            <p className="text-sm text-muted-foreground">Step {currentStep.step} of {recipeSteps.length}</p>
-            <h1 className="text-2xl font-bold mt-2">{currentStep.instruction}</h1>
+            <p className="text-sm font-bold text-primary">Step {currentStep.step} of {recipeSteps.length}</p>
+            <h1 className="text-2xl lg:text-3xl font-bold mt-2">{currentStep.instruction}</h1>
         </div>
 
-        <div className="relative w-full aspect-square">
+        <div className="relative w-full aspect-square max-h-[50vh] mx-auto">
              <Image
                 src={currentStep.image}
                 alt={`Step ${currentStep.step}`}
                 fill
-                className="object-cover"
+                className="object-contain"
                 data-ai-hint={currentStep.imageHint}
             />
         </div>
         
-        <div className="p-4 grid grid-cols-2 gap-4">
-             <Button size="lg" variant="outline" onClick={goToPreviousStep} disabled={currentStepIndex === 0} className="h-12 rounded-full">
-                <ArrowLeft className="mr-2 h-5 w-5"/>
-                Back
-            </Button>
-            <Button size="lg" onClick={goToNextStep} disabled={currentStepIndex === recipeSteps.length - 1} className="h-12 rounded-full bg-primary text-black font-bold">
-                Next
-                <ArrowRight className="ml-2 h-5 w-5"/>
+        <div className="p-4 mt-auto">
+            <Button size="lg" onClick={goToNextStep} className="w-full h-14 rounded-full bg-primary text-black font-bold text-lg">
+                {isLastStep ? 'Finish' : 'Next'}
+                {!isLastStep && <ArrowRight className="ml-2 h-6 w-6"/>}
             </Button>
         </div>
       </main>
+      
+      <TimerDialog 
+        isOpen={isTimerOpen} 
+        onClose={() => setIsTimerOpen(false)} 
+        duration={currentStep.duration}
+      />
+      
+      <AlertDialog open={isFinishDialogOpen} onOpenChange={setIsFinishDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <div className="flex justify-center">
+                    <ChefHat className="h-12 w-12 text-primary"/>
+                </div>
+                <AlertDialogTitle className="text-center">Congratulations!</AlertDialogTitle>
+                <AlertDialogDescription className="text-center">
+                    You've successfully completed this recipe. Would you like to add a serving to your meal log for today?
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
+                <Button variant="outline" onClick={() => router.push('/dashboard')}>Don't Add</Button>
+                <Button onClick={handleFinish}>Add to Today</Button>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

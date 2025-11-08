@@ -1,74 +1,101 @@
+
 "use client";
 
-import React, { useEffect, useCallback, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from 'lucide-react';
+import { Loader2, VideoOff } from 'lucide-react';
+import { BrowserMultiFormatReader, NotFoundException } from '@zxing/library';
 
 interface BarcodeScannerProps {
-  videoRef: React.RefObject<HTMLVideoElement>;
-  onReady: () => void;
+  onScan: (result: string) => void;
+  active: boolean;
 }
 
-const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ videoRef, onReady }) => {
-  const { toast } = useToast();
+const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, active }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<"idle" | "starting" | "ready" | "error">("idle");
-  const streamRef = useRef<MediaStream | null>(null);
+  const { toast } = useToast();
+  const codeReaderRef = useRef(new BrowserMultiFormatReader());
+  const [lastScanned, setLastScanned] = useState<string | null>(null);
 
-  const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
+  const startScan = useCallback(async () => {
+    if (!videoRef.current || !active) {
+      return;
     }
-  }, []);
-
-  const startCamera = useCallback(async () => {
-    if (!videoRef.current) return;
+    
     setStatus("starting");
+    setLastScanned(null);
+    const codeReader = codeReaderRef.current;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' } 
+      const videoInputDevices = await codeReader.listVideoInputDevices();
+      const selectedDeviceId = videoInputDevices.length > 0 ? videoInputDevices[0].deviceId : undefined;
+      
+      if (!selectedDeviceId) {
+          throw new Error("No camera devices found.");
+      }
+
+      const controls = await codeReader.decodeFromVideoDevice(selectedDeviceId, videoRef.current, (result, error) => {
+        if (result) {
+          const scannedText = result.getText();
+          // Debounce to prevent multiple scans of the same code
+          if (scannedText !== lastScanned) {
+            setLastScanned(scannedText);
+            onScan(scannedText);
+            // Add a small delay before allowing another scan
+            setTimeout(() => setLastScanned(null), 2000);
+          }
+        } else if (error && !(error instanceof NotFoundException)) {
+          console.error("Barcode decoding error:", error);
+        }
       });
       
-      streamRef.current = stream;
-      videoRef.current.srcObject = stream;
-      
-      videoRef.current.onloadedmetadata = () => {
-        videoRef.current?.play().catch(e => console.error("Video play failed:", e));
-        setStatus("ready");
-        onReady();
-      };
-      videoRef.current.onplay = () => {
-        setStatus("ready");
-        onReady();
+      setStatus("ready");
+
+      // Stop function to be called on cleanup
+      return () => {
+        controls.stop();
+        codeReader.reset();
       };
 
-    } catch (err) {
+    } catch (err: any) {
       console.error("Camera access error:", err);
       setStatus("error");
       toast({
         variant: "destructive",
         title: "Camera Access Denied",
-        description: "Please enable camera permissions to scan barcodes.",
+        description: err.message || "Please enable camera permissions to scan barcodes.",
       });
+      return () => codeReader.reset();
     }
-  }, [videoRef, onReady, toast]);
+  }, [active, onScan, toast, lastScanned]);
 
   useEffect(() => {
-    startCamera();
+    let stopFunction: (() => void) | undefined;
+    
+    if (active) {
+      const start = async () => {
+        stopFunction = await startScan();
+      };
+      start();
+    }
+
     return () => {
-      stopCamera();
+      if (stopFunction) {
+        stopFunction();
+      } else {
+        codeReaderRef.current.reset();
+      }
     };
-  }, [startCamera, stopCamera]);
+  }, [active, startScan]);
+
 
   return (
     <>
       <video
         ref={videoRef}
         className="w-full h-full object-cover"
-        autoPlay
-        playsInline
-        muted
+        style={{ transform: 'scaleX(-1)' }} // Mirror the video feed
       />
        {status === "starting" && (
          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
@@ -77,8 +104,10 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ videoRef, onReady }) =>
         </div>
        )}
        {status === "error" && (
-           <div className="absolute inset-0 flex items-center justify-center bg-black/50 p-4">
-               <p className="text-destructive text-center">Could not access camera. Please check permissions.</p>
+           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 p-4">
+               <VideoOff className="h-10 w-10 text-destructive mb-4" />
+               <p className="text-destructive text-center font-semibold">Could not access camera.</p>
+               <p className="text-muted-foreground text-xs text-center">Please check permissions and refresh.</p>
             </div>
        )}
     </>

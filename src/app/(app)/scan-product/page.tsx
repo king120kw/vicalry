@@ -87,52 +87,52 @@ export default function ScanProductPage() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
- const stopCamera = useCallback(() => {
-    if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current);
-    }
+  const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
   }, []);
 
-  const startCamera = useCallback(async () => {
-    stopCamera();
-    setProduct(null);
-    setScannedCode(null);
-    setIsProcessing(false);
-    setIsScannerActive(true);
-    setHasCameraPermission(undefined);
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play().catch(e => console.error("Video play failed", e));
-      }
-      setHasCameraPermission(true);
-    } catch (error) {
-      console.error("Camera permission error:", error);
-      setHasCameraPermission(false);
-    }
-  }, [stopCamera]);
-  
   useEffect(() => {
-    startCamera();
-    return () => stopCamera();
-  }, [startCamera, stopCamera]);
+    let isMounted = true;
+    
+    const initializeCamera = async () => {
+        setIsScannerActive(true);
+        setHasCameraPermission(undefined);
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            if (isMounted) {
+                streamRef.current = stream;
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                    videoRef.current.play().catch(e => console.error("Video play failed", e));
+                }
+                setHasCameraPermission(true);
+            } else {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        } catch (error) {
+            console.error("Camera permission error:", error);
+            if (isMounted) {
+                setHasCameraPermission(false);
+            }
+        }
+    };
+
+    initializeCamera();
+
+    return () => {
+        isMounted = false;
+        stopCamera();
+    };
+  }, [stopCamera]);
 
 
   const handleScan = useCallback((barcode: string) => {
-    if (isProcessing || (scannedCode === barcode)) return;
-
-    if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current);
-    }
+    if (isProcessing || (scannedCode === barcode && product)) return;
 
     setIsScannerActive(false);
     setScannedCode(barcode);
@@ -150,11 +150,27 @@ export default function ScanProductPage() {
         toast({ variant: "destructive", title: "Product Not Found", description: "This barcode is not in our database." });
       }
     }, 1500);
-  }, [isProcessing, scannedCode, toast, stopCamera]);
-
-  const handleScanAgain = () => {
-    startCamera();
-  };
+  }, [isProcessing, scannedCode, toast, stopCamera, product]);
+  
+  const handleScanAgain = useCallback(async () => {
+    setProduct(null);
+    setScannedCode(null);
+    setIsProcessing(false);
+    setIsScannerActive(true);
+    setHasCameraPermission(undefined);
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        streamRef.current = stream;
+        if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+            videoRef.current.play().catch(e => console.error("Video play failed", e));
+        }
+        setHasCameraPermission(true);
+    } catch (error) {
+        console.error("Camera permission error:", error);
+        setHasCameraPermission(false);
+    }
+  }, []);
 
   const handleAddToDay = () => {
     if (!product) return;
@@ -257,5 +273,3 @@ export default function ScanProductPage() {
     </div>
   );
 }
-
-    

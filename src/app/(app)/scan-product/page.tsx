@@ -17,7 +17,7 @@ import { useRouter } from "next/navigation";
 import BarcodeScanner from "@/components/barcode-scanner";
 import Image from "next/image";
 
-// Mock product data - in a real app this would come from the backend
+// Mock product data - in a real app this would come from the backend API
 const MOCK_PRODUCT_DATA: { [key: string]: any } = {
   "8901058843224": {
     name: "Sugary Cereal",
@@ -26,6 +26,7 @@ const MOCK_PRODUCT_DATA: { [key: string]: any } = {
     imageUrl: "https://picsum.photos/seed/cereal/400",
     imageHint: "cereal box",
     nutrition: "High in sugar, low in fiber.",
+    category: "Food",
   },
   "default": {
     name: "Unknown Product",
@@ -34,6 +35,7 @@ const MOCK_PRODUCT_DATA: { [key: string]: any } = {
     imageUrl: "https://picsum.photos/seed/unknown/400",
     imageHint: "product package",
     nutrition: "Could not retrieve nutritional information.",
+    category: "Unknown",
   }
 };
 
@@ -44,6 +46,7 @@ type Product = {
   imageUrl: string;
   imageHint: string;
   nutrition: string;
+  category: string;
 };
 
 export default function ScanProductPage() {
@@ -56,11 +59,11 @@ export default function ScanProductPage() {
   const handleScan = useCallback((barcode: string) => {
     if (!barcode) return;
     setIsScanning(false); // Stop scanning once a barcode is found
-    toast({ title: "Barcode Detected!", description: barcode });
+    toast({ title: "Barcode Detected!", description: "Identifying product..." });
     
     startTransition(async () => {
       try {
-        // --- Backend API Call Would Happen Here ---
+        // --- In a real app, this would be a POST request to /api/scan-barcode ---
         // const response = await fetch('/api/scan-barcode', {
         //   method: 'POST',
         //   body: JSON.stringify({ barcode, userId: '...' })
@@ -68,10 +71,11 @@ export default function ScanProductPage() {
         // const data = await response.json();
         // setProduct(data.product);
 
-        // For now, using mock data
-        await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
+        // For now, using mock data and simulating network delay
+        await new Promise(resolve => setTimeout(resolve, 1500));
         const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
         setProduct(fetchedProduct);
+        toast({ title: "Product Found!", description: fetchedProduct.name });
         
       } catch (error) {
         console.error(error);
@@ -96,13 +100,13 @@ export default function ScanProductPage() {
         title: "Product Added!",
         description: `${product.name} has been added to your daily log.`
     });
-    // Here you would typically save to a database
+    // Here you would typically save to a database and update the user's daily summary
     router.push('/dashboard');
   }
 
   return (
     <div className="relative min-h-screen bg-black text-white flex flex-col items-center justify-center p-4">
-      <header className="absolute top-0 left-0 right-0 p-4 z-20 flex justify-between items-center">
+      <header className="absolute top-0 left-0 right-0 p-4 z-20 flex justify-between items-center bg-gradient-to-b from-black/70 to-transparent">
         <Button variant="ghost" size="icon" className="bg-black/50 rounded-full hover:bg-black/70" onClick={() => router.back()}>
           <ArrowLeft />
         </Button>
@@ -111,18 +115,20 @@ export default function ScanProductPage() {
       </header>
       
       <main className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center">
-        {isScanning ? (
+        {isScanning && !isPending && (
             <BarcodeScanner onScan={handleScan} />
-        ) : (
+        )}
+
+        {!isScanning && (
              <Card className="bg-card/90 backdrop-blur-sm text-card-foreground">
                 <CardHeader>
-                    <CardTitle>{isPending ? "Fetching Product Details..." : "Product Found!"}</CardTitle>
+                    <CardTitle>{isPending ? "Identifying product..." : "Product Found!"}</CardTitle>
                 </CardHeader>
                 <CardContent>
                 {isPending ? (
                     <div className="space-y-4 flex flex-col items-center justify-center min-h-[250px]">
                         <Loader2 className="h-10 w-10 animate-spin text-primary"/>
-                        <p className="text-muted-foreground">Looking up barcode...</p>
+                        <p className="text-muted-foreground">Fetching product details...</p>
                     </div>
                     ) : product ? (
                     <div className="space-y-4">
@@ -132,16 +138,17 @@ export default function ScanProductPage() {
                                 alt={product.name} 
                                 width={100} 
                                 height={100} 
-                                className="rounded-lg object-cover"
+                                className="rounded-lg object-cover bg-white p-1"
                                 data-ai-hint={product.imageHint}
                            />
                            <div className="flex-1">
+                                <p className="text-sm font-bold text-primary">{product.category}</p>
                                 <p className="text-xl font-bold">{product.name}</p>
                                 <p className="text-muted-foreground">{product.brand}</p>
-                                <p className="text-primary font-bold text-lg">{product.calories} kcal</p>
+                                <p className="text-primary font-semibold text-lg">{product.calories} kcal</p>
                            </div>
                        </div>
-                       <CardDescription>{product.nutrition}</CardDescription>
+                       <CardDescription className="pt-2">{product.nutrition}</CardDescription>
                        <p className="text-xs text-center text-muted-foreground pt-2">AI-generated summary: This product appears to be suitable for your daily target.</p>
                     </div>
                 ) : null}

@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { BrowserMultiFormatReader, NotFoundException } from '@zxing/library';
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Loader2 } from 'lucide-react';
 
 interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
@@ -18,6 +19,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
   const cleanup = useCallback(() => {
     if (codeReaderRef.current) {
       codeReaderRef.current.reset();
+      codeReaderRef.current = null;
     }
   }, []);
 
@@ -27,18 +29,20 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
         return;
     }
 
+    if (!codeReaderRef.current) {
+      codeReaderRef.current = new BrowserMultiFormatReader();
+    }
+    
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const videoInputDevices = await codeReaderRef.current.listVideoInputDevices();
+        const selectedDeviceId = videoInputDevices[0].deviceId;
+        
+        setHasCameraPermission(true);
+
         if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            videoRef.current.setAttribute("playsinline", "true");
-            videoRef.current.play().catch(console.error);
-
-            codeReaderRef.current = new BrowserMultiFormatReader();
-            setHasCameraPermission(true);
-
-            codeReaderRef.current.decodeFromVideoDevice(undefined, videoRef.current, (result, err) => {
+            await codeReaderRef.current.decodeFromVideoDevice(selectedDeviceId, videoRef.current, (result, err) => {
                 if (result) {
+                    cleanup();
                     onScan(result.getText());
                 }
                 if (err && !(err instanceof NotFoundException)) {
@@ -46,6 +50,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
                 }
             });
         }
+
     } catch (err) {
         console.error('Camera permission error:', err);
         setHasCameraPermission(false);
@@ -55,7 +60,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
             description: "Camera access is required to scan barcodes.",
         });
     }
-  }, [onScan, toast]);
+  }, [onScan, toast, cleanup]);
 
   useEffect(() => {
     startScanning();
@@ -65,13 +70,21 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
   }, [startScanning, cleanup]);
 
   return (
-    <div className="w-full aspect-video relative rounded-lg overflow-hidden bg-black flex items-center justify-center">
-      <video ref={videoRef} className="w-full h-full object-cover" />
+    <div className="w-full aspect-video relative rounded-2xl overflow-hidden bg-black flex items-center justify-center">
+      <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
       <div className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none">
-          <div className="w-full max-w-sm aspect-[4/2] border-4 border-white/50 rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]">
-             <div className="absolute top-1/2 left-0 w-full h-0.5 bg-red-500 animate-pulse" />
+          <div className="w-full max-w-sm aspect-[4/2] border-4 border-white/50 rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] relative">
+             <div className="absolute top-1/2 left-0 w-full h-0.5 bg-red-500/80 animate-pulse" 
+                  style={{ animation: 'scan 1.5s infinite linear' }}
+             />
           </div>
       </div>
+      {hasCameraPermission === undefined && (
+         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-black/80">
+            <Loader2 className="h-8 w-8 animate-spin mb-4"/>
+            <p>Starting camera...</p>
+        </div>
+      )}
       {hasCameraPermission === false && (
           <div className="absolute inset-0 p-4">
               <Alert variant="destructive">
@@ -82,8 +95,8 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
               </Alert>
           </div>
       )}
-      <p className="absolute bottom-4 text-center text-white font-medium bg-black/50 px-4 py-2 rounded-lg">
-          Align the barcode within the frame to scan
+      <p className="absolute bottom-4 text-center text-white font-medium bg-black/50 px-4 py-2 rounded-lg text-sm">
+          Align any product barcode within the frame to scan.
       </p>
     </div>
   );

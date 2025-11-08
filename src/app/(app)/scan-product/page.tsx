@@ -16,7 +16,6 @@ import { ArrowLeft, RefreshCw, Loader2, VideoOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import BarcodeScanner from "@/components/barcode-scanner";
 import Image from "next/image";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const MOCK_PRODUCT_DATA: { [key: string]: any } = {
   "9556174802212": {
@@ -46,6 +45,15 @@ const MOCK_PRODUCT_DATA: { [key: string]: any } = {
     nutrition: "High in sugar, zero nutritional value.",
     category: "Beverage",
   },
+   "0737628064502": {
+    name: "Lay's Classic Potato Chips",
+    brand: "Lay's",
+    calories: 160,
+    imageUrl: "https://picsum.photos/seed/lays/400",
+    imageHint: "potato chips bag",
+    nutrition: "Classic, crispy and delicious.",
+    category: "Snack",
+  },
   "default": {
     name: "Unknown Product",
     brand: "Unknown",
@@ -56,6 +64,7 @@ const MOCK_PRODUCT_DATA: { [key: string]: any } = {
     category: "Unknown",
   }
 };
+
 
 type Product = {
   name: string;
@@ -78,8 +87,12 @@ export default function ScanProductPage() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
-  const stopCamera = useCallback(() => {
+ const stopCamera = useCallback(() => {
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
@@ -88,11 +101,11 @@ export default function ScanProductPage() {
 
   const startCamera = useCallback(async () => {
     stopCamera();
+    setProduct(null);
+    setScannedCode(null);
+    setIsProcessing(false);
+    setIsScannerActive(true);
     setHasCameraPermission(undefined);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setHasCameraPermission(false);
-      return;
-    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -115,13 +128,17 @@ export default function ScanProductPage() {
 
 
   const handleScan = useCallback((barcode: string) => {
-    if (isProcessing) return;
+    if (isProcessing || (scannedCode === barcode)) return;
+
+    if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+    }
 
     setIsScannerActive(false);
-    stopCamera();
     setScannedCode(barcode);
     setIsProcessing(true);
     toast({ title: "Barcode Detected!", description: "Identifying product..." });
+    stopCamera();
 
     setTimeout(() => {
       const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
@@ -133,13 +150,9 @@ export default function ScanProductPage() {
         toast({ variant: "destructive", title: "Product Not Found", description: "This barcode is not in our database." });
       }
     }, 1500);
-  }, [isProcessing, toast, stopCamera]);
+  }, [isProcessing, scannedCode, toast, stopCamera]);
 
   const handleScanAgain = () => {
-    setProduct(null);
-    setScannedCode(null);
-    setIsProcessing(false);
-    setIsScannerActive(true);
     startCamera();
   };
 
@@ -223,7 +236,6 @@ export default function ScanProductPage() {
                   </div>
                 </div>
                 <CardDescription className="pt-2">{product.nutrition}</CardDescription>
-                <p className="text-xs text-center text-muted-foreground pt-2">AI-generated summary: This product appears to be suitable for your daily target.</p>
               </div>
             </CardContent>
             <CardFooter className="grid grid-cols-2 gap-3">
@@ -245,3 +257,5 @@ export default function ScanProductPage() {
     </div>
   );
 }
+
+    

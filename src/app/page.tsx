@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import { AppLogo } from '@/components/icons';
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -47,7 +48,7 @@ export default function WelcomePage() {
       
       <div className="relative z-20 flex flex-col items-center justify-center flex-grow text-center px-4">
         <div className="relative h-48 w-48">
-            <Image src="https://i.imgur.com/L4u2395.jpeg" alt="VicCalary Logo" fill className="object-contain rounded-full" />
+            <AppLogo className="rounded-full object-contain" />
         </div>
         <h1 className="text-3xl font-bold mt-4">Track Your Nutrition, <br/>Transform Your <span className="text-primary">Health</span></h1>
         <p className="mt-2 text-md text-muted-foreground">Stay healthy by tracking every meal.</p>

@@ -9,6 +9,7 @@ import { useAuth } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { AppLogo } from "@/components/icons";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function SignupPage() {
   return (
     <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
        <div className="text-center mb-8">
-        <Image src="https://i.imgur.com/L4u2395.jpeg" alt="VicCalary Logo" width={120} height={120} className="mx-auto rounded-full" />
+        <AppLogo className="mx-auto rounded-full h-32 w-32" />
         <h1 className="text-3xl font-bold mt-4 font-headline">VicCalary</h1>
       </div>
       <h1 className="text-2xl font-bold text-center mb-2">Create an account</h1>

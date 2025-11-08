@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
+import { AppLogo } from "@/components/icons";
 
 const steps = [
     { id: "name", title: "Let’s start by getting to know you better. What’s your full name or preferred name?" },
@@ -297,7 +298,7 @@ export default function OnboardingPage() {
                 <div className="h-2 bg-primary rounded-full" style={{width: `${progress}%`, transition: 'width 0.3s ease-in-out'}}></div>
             </div>
           </div>
-          <Image src="https://i.imgur.com/L4u2395.jpeg" alt="VicCalary Logo" width={24} height={24} className="rounded-full" />
+          <AppLogo className="h-6 w-6 rounded-full" />
       </header>
 
       <main className="flex-grow flex flex-col justify-center">

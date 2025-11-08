@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AppLogo } from "@/components/icons";
 import { useAuth } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -44,7 +44,7 @@ export default function SignupPage() {
   return (
     <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
        <div className="text-center mb-8">
-        <AppLogo className="h-24 w-auto mx-auto" />
+        <Image src="/logo.jpg" alt="VicCalary Logo" width={120} height={120} className="mx-auto rounded-full" />
         <h1 className="text-3xl font-bold mt-4 font-headline">VicCalary</h1>
       </div>
       <h1 className="text-2xl font-bold text-center mb-2">Create an account</h1>

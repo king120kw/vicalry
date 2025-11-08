@@ -3,16 +3,20 @@
 import {
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 import {
   Camera,
   Wallet,
   MessageSquare,
-  Calendar,
+  Calendar as CalendarIcon,
   User as UserIcon,
   BookOpen,
   ChefHat,
   Barcode,
+  Search,
+  Plus,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -26,41 +30,39 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { useState, useEffect } from 'react';
-import { Calendar as CalendarComponent } from "@/components/ui/calendar"
+import { Calendar } from "@/components/ui/calendar"
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import foodData from '@/lib/placeholder-images.json';
 
 const coreFeatures = [
   {
     href: '/scan-food',
     icon: Camera,
-    label: 'Camera',
+    label: 'Food Tracker',
   },
   {
     href: '/scan-product',
-    icon: Barcode,
-    label: 'Barcode',
-  },
-  {
-    href: '/cook',
-    icon: ChefHat,
-    label: 'Cook',
-  },
-  {
-    href: '/budget',
     icon: Wallet,
     label: 'Budget',
   },
+   {
+    href: '/chat',
+    icon: MessageSquare,
+    label: 'Chat',
+  },
+  {
+    href: '/calendar',
+    icon: CalendarIcon,
+    label: 'Calendar',
+  },
+    {
+    href: '/profile',
+    icon: UserIcon,
+    label: 'Profile',
+  },
 ];
 
-const suggestedFoods = [
-    { id: 1, name: 'Oatmeal with Berries', type: 'Breakfast', calories: 320, image: 'https://picsum.photos/seed/oats/400/300', imageHint: 'oatmeal berries' },
-    { id: 2, name: 'Grilled Chicken Salad', type: 'Lunch', calories: 450, image: 'https://picsum.photos/seed/salad/400/300', imageHint: 'chicken salad' },
-    { id: 3, name: 'Salmon with Asparagus', type: 'Dinner', calories: 550, image: 'https://picsum.photos/seed/salmon/400/300', imageHint: 'salmon asparagus' },
-    { id: 4, name: 'Avocado Toast', type: 'Breakfast', calories: 280, image: 'https://picsum.photos/seed/avocado-toast/400/300', imageHint: 'avocado toast' },
-    { id: 5, name: 'Nasi Uduk', type: 'Breakfast', calories: 450, image: 'https://picsum.photos/seed/nasi-uduk/400/300', imageHint: 'nasi uduk' },
-    { id: 6, name: 'Gado-gado', type: 'Lunch', calories: 350, image: 'https://picsum.photos/seed/gado-gado/400/300', imageHint: 'gado gado' },
-    { id: 7, name: 'Tofu Stir-fry', type: 'Dinner', calories: 400, image: 'https://picsum.photos/seed/tofu-stirfry/400/300', imageHint: 'tofu stirfry' },
-]
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -81,54 +83,56 @@ export default function DashboardPage() {
     <div className="space-y-6 p-4">
       {/* Header Section */}
       <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold">
-            Hey {user?.displayName || 'Najib'}, welcome back!
-          </h1>
-          <p className="text-sm text-muted-foreground">Here’s your current nutrition progress today.</p>
-        </div>
-         <Avatar className="h-10 w-10">
-          <AvatarImage
-            src={user?.photoURL || 'https://picsum.photos/seed/2/100/100'}
-            data-ai-hint="profile picture"
-          />
-          <AvatarFallback>
-            {user?.displayName?.charAt(0) || 'N'}
-          </AvatarFallback>
-        </Avatar>
-      </header>
-      
-      <div>
-        <Progress value={40} className="h-2" />
-        <div className="flex justify-between text-xs text-muted-foreground mt-1">
-          <span>850 kcal</span>
-          <span>Goal: 2200 kcal</span>
-        </div>
-      </div>
-
-
-      {/* Core Feature Row */}
-      <Card>
-        <CardContent className="p-2">
-            <div className="grid grid-cols-4 gap-1 text-center">
-                {coreFeatures.map((feature) => (
-                <Link href={feature.href} key={feature.label}>
-                    <div className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-secondary transition-colors aspect-square justify-center">
-                    <div className="bg-primary/10 text-primary p-3 rounded-full">
-                        <feature.icon className="h-6 w-6" />
-                    </div>
-                    <p className="font-semibold text-sm">{feature.label}</p>
-                    </div>
-                </Link>
-                ))}
+         <div className="flex items-center gap-4">
+            <Avatar className="h-12 w-12 border-2 border-primary">
+            <AvatarImage
+                src={user?.photoURL || "https://picsum.photos/seed/user/100"}
+                data-ai-hint="profile picture"
+            />
+            <AvatarFallback>
+                {user?.displayName?.charAt(0) || 'N'}
+            </AvatarFallback>
+            </Avatar>
+            <div>
+                <h1 className="text-xl font-bold font-headline">
+                {greeting}, {user?.displayName?.split(' ')[0] || 'Najib'}!
+                </h1>
+                <p className="text-sm text-muted-foreground">Let's make today a healthy day!</p>
             </div>
+         </div>
+      </header>
+
+      <Card className="bg-primary/10 border-primary/20">
+        <CardHeader>
+          <CardTitle>Today's Progress</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium">850/2200 kcal</span>
+            <span className="text-sm font-medium text-primary">40%</span>
+          </div>
+          <Progress value={40} className="mt-2 h-2" />
         </CardContent>
       </Card>
+      
+      {/* Core Feature Row */}
+        <div className="grid grid-cols-5 gap-2 text-center">
+            {coreFeatures.map((feature) => (
+            <Link href={feature.href} key={feature.label}>
+                <div className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-secondary transition-colors aspect-square justify-center">
+                <div className="bg-primary/10 text-primary p-3 rounded-full">
+                    <feature.icon className="h-6 w-6" />
+                </div>
+                <p className="font-semibold text-xs">{feature.label}</p>
+                </div>
+            </Link>
+            ))}
+        </div>
       
        {/* Calendar Section */}
       <Card>
         <CardContent className="p-2">
-            <CalendarComponent
+            <Calendar
                 mode="single"
                 selected={date}
                 onSelect={setDate}
@@ -157,7 +161,7 @@ export default function DashboardPage() {
             className="w-full"
         >
             <CarouselContent className="-ml-4">
-                {suggestedFoods.map((food) => (
+                {foodData.foodImages.map((food) => (
                 <CarouselItem key={food.id} className="pl-4 basis-3/4 md:basis-1/2">
                     <Card className="rounded-2xl overflow-hidden group shadow-lg">
                         <div className="relative h-48 w-full">

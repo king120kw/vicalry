@@ -14,10 +14,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AppLogo } from "@/components/icons";
 import { useAuth } from "@/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,7 +49,7 @@ export default function LoginPage() {
   return (
     <div className="w-full max-w-md p-4 flex flex-col justify-center min-h-screen">
       <div className="text-center mb-8">
-        <AppLogo className="h-24 w-auto mx-auto" />
+        <Image src="/logo.jpg" alt="VicCalary Logo" width={120} height={120} className="mx-auto rounded-full" />
         <h1 className="text-3xl font-bold mt-4 font-headline">VicCalary</h1>
       </div>
       <h1 className="text-2xl font-bold text-center mb-2">Welcome Back!</h1>

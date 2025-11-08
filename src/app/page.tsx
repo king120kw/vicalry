@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AppLogo } from '@/components/icons';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import Image from 'next/image';

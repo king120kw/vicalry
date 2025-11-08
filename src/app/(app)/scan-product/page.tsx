@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition, useCallback } from "react";
@@ -58,20 +59,11 @@ export default function ScanProductPage() {
 
   const handleScan = useCallback((barcode: string) => {
     if (!barcode) return;
-    setIsScanning(false); // Stop scanning once a barcode is found
+    setIsScanning(false); // Stop scanning UI to show result
     toast({ title: "Barcode Detected!", description: "Identifying product..." });
     
     startTransition(async () => {
       try {
-        // --- In a real app, this would be a POST request to /api/scan-barcode ---
-        // const response = await fetch('/api/scan-barcode', {
-        //   method: 'POST',
-        //   body: JSON.stringify({ barcode, userId: '...' })
-        // });
-        // const data = await response.json();
-        // setProduct(data.product);
-
-        // For now, using mock data and simulating network delay
         await new Promise(resolve => setTimeout(resolve, 1500));
         const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
         setProduct(fetchedProduct);
@@ -115,12 +107,10 @@ export default function ScanProductPage() {
       </header>
       
       <main className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center">
-        {isScanning && !isPending && (
-            <BarcodeScanner onScan={handleScan} />
-        )}
+        <BarcodeScanner onScan={handleScan} isScanning={isScanning} />
 
         {!isScanning && (
-             <Card className="bg-card/90 backdrop-blur-sm text-card-foreground">
+             <Card className="bg-card/90 backdrop-blur-sm text-card-foreground mt-4">
                 <CardHeader>
                     <CardTitle>{isPending ? "Identifying product..." : "Product Found!"}</CardTitle>
                 </CardHeader>

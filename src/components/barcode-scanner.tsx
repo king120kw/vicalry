@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useEffect, useCallback, useState } from 'react';
@@ -9,25 +10,28 @@ import { cn } from '@/lib/utils';
 
 interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
+  isScanning: boolean;
 }
 
-const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
+const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, isScanning }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const codeReaderRef = useRef<BrowserMultiFormatReader | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const { toast } = useToast();
+  const lastScannedRef = useRef<string | null>(null);
+  const scanTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
 
   const cleanup = useCallback(() => {
     if (codeReaderRef.current) {
       codeReaderRef.current.reset();
-      // No need to nullify codeReaderRef.current here as it might be re-used
     }
   }, []);
 
   const startScanning = useCallback(async () => {
-    if (typeof window === 'undefined' || !navigator.mediaDevices || !videoRef.current) {
-        setHasCameraPermission(false);
+    if (typeof window === 'undefined' || !navigator.mediaDevices || !videoRef.current || !isScanning) {
+        if (!isScanning) cleanup();
         return;
     }
 
@@ -47,8 +51,17 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
         if (videoRef.current && isVideoReady) {
              codeReaderRef.current.decodeFromVideoDevice(selectedDeviceId, videoRef.current, (result, err) => {
                 if (result) {
-                    cleanup();
-                    onScan(result.getText());
+                    const scannedText = result.getText();
+                    if (scannedText !== lastScannedRef.current) {
+                      lastScannedRef.current = scannedText;
+                      onScan(scannedText);
+
+                      // Prevent re-scanning the same code for a few seconds
+                      if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
+                      scanTimeoutRef.current = setTimeout(() => {
+                        lastScannedRef.current = null;
+                      }, 3000); 
+                    }
                 }
                 if (err && !(err instanceof NotFoundException)) {
                     console.error('Barcode scan error:', err);
@@ -65,53 +78,63 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan }) => {
             description: "Could not start camera. Please check permissions.",
         });
     }
-  }, [onScan, toast, cleanup, isVideoReady]);
+  }, [onScan, toast, isVideoReady, isScanning, cleanup]);
 
   useEffect(() => {
-    if (isVideoReady) {
+    if (isScanning && isVideoReady) {
         startScanning();
+    } else {
+        cleanup();
     }
+    
     return () => {
       cleanup();
+       if (scanTimeoutRef.current) {
+        clearTimeout(scanTimeoutRef.current);
+      }
     };
-  }, [startScanning, cleanup, isVideoReady]);
+  }, [startScanning, cleanup, isVideoReady, isScanning]);
 
   return (
     <div className="w-full aspect-video relative rounded-2xl overflow-hidden bg-black flex items-center justify-center">
       <video 
         ref={videoRef} 
-        className={cn("w-full h-full object-cover", isVideoReady ? 'block' : 'hidden')}
+        className={cn("w-full h-full object-cover", isVideoReady && isScanning ? 'block' : 'hidden')}
         muted 
         playsInline 
         autoPlay
         onLoadedMetadata={() => setIsVideoReady(true)} 
       />
-      <div className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none">
-          <div className="w-full max-w-sm aspect-[4/2] border-4 border-white/50 rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] relative">
-             <div className="absolute top-1/2 left-0 w-full h-0.5 bg-red-500/80 animate-pulse" 
-                  style={{ animation: 'scan 1.5s infinite linear' }}
-             />
-          </div>
-      </div>
-      {hasCameraPermission === undefined && !isVideoReady && (
-         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-black/80">
-            <Loader2 className="h-8 w-8 animate-spin mb-4"/>
-            <p>Starting camera...</p>
-        </div>
+      {isScanning && (
+        <>
+            <div className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none">
+                <div className="w-full max-w-sm aspect-[4/2] border-4 border-white/50 rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] relative">
+                    <div className="absolute top-1/2 left-0 w-full h-0.5 bg-red-500/80 animate-pulse" 
+                        style={{ animation: 'scan 1.5s infinite linear' }}
+                    />
+                </div>
+            </div>
+            {hasCameraPermission === undefined && !isVideoReady && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-black/80">
+                    <Loader2 className="h-8 w-8 animate-spin mb-4"/>
+                    <p>Starting camera...</p>
+                </div>
+            )}
+            {hasCameraPermission === false && (
+                <div className="absolute inset-0 p-4 flex items-center justify-center">
+                    <Alert variant="destructive">
+                        <AlertTitle>Camera Access Required</AlertTitle>
+                        <AlertDescription>
+                            Please enable camera permissions in your browser settings to scan barcodes.
+                        </AlertDescription>
+                    </Alert>
+                </div>
+            )}
+            <p className="absolute bottom-4 text-center text-white font-medium bg-black/50 px-4 py-2 rounded-lg text-sm">
+                Align any product barcode within the frame to scan.
+            </p>
+        </>
       )}
-      {hasCameraPermission === false && (
-          <div className="absolute inset-0 p-4 flex items-center justify-center">
-              <Alert variant="destructive">
-                  <AlertTitle>Camera Access Required</AlertTitle>
-                  <AlertDescription>
-                      Please enable camera permissions in your browser settings to scan barcodes.
-                  </AlertDescription>
-              </Alert>
-          </div>
-      )}
-      <p className="absolute bottom-4 text-center text-white font-medium bg-black/50 px-4 py-2 rounded-lg text-sm">
-          Align any product barcode within the frame to scan.
-      </p>
     </div>
   );
 };

@@ -12,7 +12,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { recommendHealthierAlternatives } from "@/ai/flows/recommend-healthier-alternatives";
 import { ArrowLeft, RefreshCw, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import BarcodeScanner from "@/components/barcode-scanner";
@@ -58,15 +57,23 @@ export default function ScanProductPage() {
   const router = useRouter();
 
   const handleScan = useCallback((barcode: string) => {
-    if (!barcode) return;
+    if (!barcode || !isScanning) return;
+    
     setIsScanning(false); // Stop scanning UI to show result
     toast({ title: "Barcode Detected!", description: "Identifying product..." });
     
     startTransition(async () => {
       try {
+        // Simulate network delay for fetching product data
         await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // In a real app, you would make an API call here:
+        // const response = await fetch('/api/scan-barcode', { method: 'POST', body: JSON.stringify({ barcode }) });
+        // const fetchedProduct = await response.json();
+        
         const fetchedProduct = MOCK_PRODUCT_DATA[barcode] || MOCK_PRODUCT_DATA.default;
         setProduct(fetchedProduct);
+        
         toast({ title: "Product Found!", description: fetchedProduct.name });
         
       } catch (error) {
@@ -79,7 +86,7 @@ export default function ScanProductPage() {
         setIsScanning(true); // Allow scanning again on failure
       }
     });
-  }, [toast]);
+  }, [toast, isScanning]);
 
   const handleScanAgain = () => {
     setProduct(null);
@@ -107,10 +114,10 @@ export default function ScanProductPage() {
       </header>
       
       <main className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center">
-        <BarcodeScanner onScan={handleScan} isScanning={isScanning} />
+        {isScanning && <BarcodeScanner onScan={handleScan} isScanning={isScanning} />}
 
         {!isScanning && (
-             <Card className="bg-card/90 backdrop-blur-sm text-card-foreground mt-4">
+             <Card className="bg-card/90 backdrop-blur-sm text-card-foreground">
                 <CardHeader>
                     <CardTitle>{isPending ? "Identifying product..." : "Product Found!"}</CardTitle>
                 </CardHeader>
